@@ -1,0 +1,13 @@
+{
+  "name": "obimo",
+  "version": "6.9.3",
+  "license": "GPL-2.0-or-later",
+  "private": true,
+  "description": "Screen and camera layouts for OBS, in a dock",
+  "scripts": {
+    "test": "node tools/test.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

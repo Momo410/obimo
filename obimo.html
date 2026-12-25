@@ -1,0 +1,2376 @@
+<!doctype html>
+<html lang="en" class="vbg-report dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obimo</title><link rel="icon" href="studio.svg">
+<style>
+:root{
+  --bg:#0a0a0a; --bg2:#111111; --bg3:#191919; --bg4:#222;
+  --line:#262626; --line2:#333333; --line3:#444;
+  --fg:#ededed; --mut:#a1a1a1; --mut2:#6f6f6f;
+  --acc:#ffffff; --blue:#3291ff; --ok:#3ecf8e; --warn:#f5a524; --err:#ff5c5c;
+  --r:8px; --r2:6px;
+  --font:"Geist","Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Geist Mono","Cascadia Code","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:12.5px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+body{min-width:260px;user-select:none}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.app{padding:10px 10px 16px;display:flex;flex-direction:column;gap:10px}
+
+/* header */
+.top{display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:600;letter-spacing:-.01em;font-size:13.5px}
+.brand svg{display:block}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border:1px solid var(--line);border-radius:999px;color:var(--mut);font-size:11px;font-family:var(--mono);background:var(--bg2)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--mut2)}
+.dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(62,207,142,.15)}
+.dot.err{background:var(--err)}
+.dot.wait{background:var(--warn)}
+.icon-btn{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);background:var(--bg2);border-radius:var(--r2);cursor:pointer;color:var(--mut)}
+.icon-btn:hover{color:var(--fg);border-color:var(--line2)}
+
+/* cards & rows */
+.card{border:1px solid var(--line);background:var(--bg2);border-radius:var(--r);padding:12px}
+.card h3{margin:0 0 2px;font-size:13px;font-weight:600}
+.card p{margin:0 0 10px;color:var(--mut)}
+.row{display:flex;align-items:center;gap:8px}
+.col{display:flex;flex-direction:column;gap:8px}
+.label{color:var(--mut);font-size:11.5px}
+.field{display:flex;flex-direction:column;gap:4px}
+.input,.select{height:30px;padding:0 10px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r2);outline:none;width:100%}
+.input:focus,.select:focus{border-color:var(--line3);box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+.select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' fill='none' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;cursor:pointer}
+.select option{background:#111}
+.btn{height:30px;padding:0 12px;border-radius:var(--r2);border:1px solid var(--line);background:var(--bg2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{border-color:var(--line3);background:var(--bg3)}
+.btn.primary{background:var(--acc);color:#000;border-color:var(--acc);font-weight:500}
+.btn.primary:hover{background:#d9d9d9}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mut)}
+.btn.ghost:hover{color:var(--fg);background:var(--bg3)}
+.btn.sm{height:26px;padding:0 9px;font-size:11.5px}
+.btn.danger:hover{border-color:rgba(255,92,92,.5);color:var(--err)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* notice */
+.notice{border:1px solid var(--line);background:var(--bg2);border-radius:var(--r);padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.notice .msg{flex:1;color:var(--mut)}
+.notice .msg b{color:var(--fg);font-weight:500}
+.notice.warn{border-color:rgba(245,165,36,.35);background:rgba(245,165,36,.06)}
+.notice.err{border-color:rgba(255,92,92,.35);background:rgba(255,92,92,.06)}
+
+.stage-bar{display:flex;align-items:center;gap:8px}
+.link{all:unset;cursor:pointer;color:var(--mut);font-size:11px;font-weight:500;text-transform:none;letter-spacing:0}
+.link:hover{color:var(--fg)}
+.stiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.stile{height:70px;border:1px solid var(--line);background:#161616;border-radius:var(--r2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--mut);font-size:10.5px;transition:border-color .12s,color .12s}
+.stile:hover{border-color:var(--line3);color:var(--fg)}
+.stile.on{border-color:var(--acc);color:var(--fg);box-shadow:inset 0 0 0 1px var(--acc)}
+.stile .sw{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#8a8a8a,#4a4a4a)}
+
+/* sliders */
+.ctl{display:grid;grid-template-columns:86px 1fr 48px;align-items:center;gap:8px;min-height:24px}
+.ctl .label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val{font:11px var(--mono);color:var(--fg);text-align:right;background:transparent;border:1px solid transparent;border-radius:4px;width:48px;height:22px;padding:0 4px;outline:none}
+.val:hover{border-color:var(--line)}
+.val:focus{border-color:var(--line3);background:var(--bg)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--fg) var(--p,50%),var(--line2) var(--p,50%));border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--acc);margin-top:-5px;border:0;box-shadow:0 0 0 3px rgba(0,0,0,.6)}
+input[type=range]:focus{outline:none}
+input[type=range]:focus::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(50,145,255,.45)}
+
+/* toggles, color */
+.switch{position:relative;width:30px;height:17px;border-radius:999px;background:var(--line2);border:0;cursor:pointer;transition:background .15s;flex:none}
+.switch::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#bbb;transition:transform .15s,background .15s}
+.switch.on{background:var(--acc)}
+.switch.on::after{transform:translateX(13px);background:#000}
+.swatch{position:relative;width:30px;height:22px;border:1px solid var(--line2);border-radius:5px;overflow:hidden;cursor:pointer;flex:none}
+.swatch input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);border:0;padding:0;cursor:pointer;background:none}
+.line{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+
+.seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.seg button{all:unset;cursor:pointer;padding:2px 10px;border-radius:4px;font-size:11px;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500}
+.seg button:hover{color:var(--fg)}
+.seg button.on{background:var(--bg4);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line2)}
+.st-wrap{flex-wrap:wrap}
+.st-lay{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.st-lay button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:var(--r2);background:var(--bg);padding:4px 4px 3px;display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--mut);text-align:center}
+.st-lay button:hover{border-color:var(--line3);color:var(--fg)}
+.st-lay button.on{border-color:var(--acc);color:var(--fg);box-shadow:inset 0 0 0 1px var(--acc)}
+.st-lay svg{width:100%;height:auto;display:block;border-radius:3px}
+.st-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px;max-height:216px;overflow-y:auto;scrollbar-width:thin}
+.st-thumbs button{all:unset;cursor:pointer;aspect-ratio:16/9;border-radius:5px;background:#222 center/cover no-repeat;border:1px solid var(--line)}
+.st-thumbs button:hover{border-color:var(--line3)}
+.st-thumbs button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.st-thumbs .sub-h{grid-column:1/-1;font-size:10px;color:var(--mut2);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.st-bub{display:flex;gap:10px;align-items:center}
+.st-bub .st-pos{grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,19px);padding:5px;border:1px solid var(--line);border-radius:var(--r2);background:var(--bg2)}
+.st-corners .stile svg{width:28px;height:28px;color:var(--fg)}
+#stBody .line{flex-wrap:wrap;row-gap:6px}
+.st-bub .seg{display:flex}
+@media (min-width:560px){#stBody .st-lay{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.st-go{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.st-stage{position:relative;aspect-ratio:16/9;border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden;touch-action:none;user-select:none;background:#1b1b1f;outline:none}
+.st-stage:focus-visible{border-color:var(--blue)}
+.st-stage img{position:absolute;inset:0;width:100%;height:100%;display:none}
+.st-stage.img img{display:block}
+.st-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.st-stage [data-who]{cursor:grab}
+.st-stage.drag,.st-stage.drag [data-who]{cursor:grabbing}
+.st-hd{position:absolute;width:11px;height:11px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:2px solid var(--blue);cursor:nwse-resize;box-sizing:border-box}
+.st-hd[data-h="tr"],.st-hd[data-h="bl"]{cursor:nesw-resize}
+.st-bar{gap:6px;flex-wrap:nowrap;min-width:0}
+.st-pane{display:flex;flex-direction:column;gap:9px;border:1px solid var(--line);border-radius:var(--r2);background:#121212;padding:10px 11px 12px}
+.st-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--fg)}
+#stBody .st-lay{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:560px){#stBody .st-lay{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.st-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.st-styles button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:var(--r2);background:var(--bg);padding:9px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:10.5px;color:var(--mut);text-align:center}
+.st-styles button:hover{border-color:var(--line3);color:var(--fg)}
+.st-styles button.on{border-color:var(--acc);color:var(--fg);box-shadow:inset 0 0 0 1px var(--acc)}
+.st-styles i{display:block;width:34px;height:21px;border-radius:5px;background:linear-gradient(135deg,#a2a2a8,#56565c)}
+.st-full{display:flex}.st-full button{flex:1;text-align:center}
+.st-four{display:flex;flex-direction:column;gap:8px;padding-left:8px;border-left:2px solid var(--line)}
+#stVarRow .seg,#stSideRow .seg{flex:1 1 210px;display:flex;flex-wrap:wrap}
+#stVarRow .seg button,#stSideRow .seg button,.st-bub .seg button{flex:1 1 auto;text-align:center}
+.st-pos{display:grid;grid-template-columns:repeat(3,24px);grid-template-rows:repeat(3,15px);gap:3px}
+.st-pos button{all:unset;cursor:pointer;border:1px solid var(--line2);border-radius:3px;background:var(--bg)}
+.st-pos button:hover{border-color:var(--line3)}
+.st-pos button.on{background:var(--acc);border-color:var(--acc)}
+.pane-h{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.pane-h .link{margin-left:auto}
+.toast{position:fixed;left:50%;bottom:14px;transform:translate(-50%,20px);background:#fff;color:#000;padding:7px 12px;border-radius:var(--r2);font-size:12px;font-weight:500;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.spin{width:12px;height:12px;border:1.5px solid var(--line3);border-top-color:var(--fg);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{color:var(--mut2);font-size:11px}
+/* the panel fits whatever shape its dock has */
+.app{max-width:760px;margin:0 auto}
+#main{gap:10px}
+.src{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center}
+.card .hint{margin-top:2px}
+@media (max-width:359px){
+  .app{padding:8px 8px 12px;gap:8px}
+  .ctl{grid-template-columns:64px 1fr 42px;gap:6px}
+  .val{width:42px}
+}
+</style>
+<link rel="stylesheet" href="vessel.css"><link rel="stylesheet" href="studio.css"></head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand" role="img" aria-label="Obimo">Obimo</div>
+    <div class="spacer"></div>
+    <button class="btn sm" id="sourceToggle" data-icon="monitor">Sources</button>
+    <span class="pill" id="statusPill" title="Obimo is a small web page inside OBS. It controls OBS through OBS's own built-in remote control (WebSocket, port 4455) on this PC only. Your camera and your screen never go on the internet."><span class="dot" id="statusDot"></span><span id="statusText">offline</span></span>
+    <button class="icon-btn" id="hotkeysToggle" title="Hotkeys" aria-label="Hotkeys" aria-controls="hotkeys" aria-expanded="false" data-icon="keyboard"></button>
+    <button class="icon-btn" id="btnSettings" title="Settings and updates" aria-label="Settings" aria-controls="settings" aria-expanded="false" data-icon="settings"></button>
+    <!-- filled by studio-hotkeys.js -->
+    <section class="hotkeys" id="hotkeys" role="dialog" aria-labelledby="hotkeysTitle" hidden>
+      <div class="line"><h3 id="hotkeysTitle">Hotkeys</h3><button class="icon-btn" id="closeHotkeys" title="Close" aria-label="Close hotkeys" data-icon="x"></button></div>
+      <p class="hint" id="hotkeyHint" role="status"></p>
+      <div class="line"><button class="btn sm" id="hotkeysStart" title="Ctrl + Alt with 1 to 9 for the layouts, and a letter for the rest. Keys you chose stay.">Use starter keys</button><button class="link" id="hotkeysClear">Remove all</button></div>
+      <div id="hotkeyList"></div>
+      <p class="hint">Recording and streaming have their own keys in OBS, under Settings, Hotkeys.</p>
+    </section>
+    <section class="hotkeys settings" id="settings" role="dialog" aria-labelledby="settingsTitle" hidden>
+      <div class="line"><h3 id="settingsTitle">Settings</h3><button class="icon-btn" id="closeSettings" title="Close" aria-label="Close settings" data-icon="x"></button></div>
+      <div class="line version"><b id="version"></b><button class="btn sm" id="checkUpdate" title="Ask GitHub and the Obimo website if there is a newer Obimo">Look for updates</button><a class="btn primary deep sm" id="settingsGet" target="_blank" rel="noopener" hidden>Get it</a></div>
+      <p class="hint" id="updateSays" role="status">Obimo looks for a new version once a day.</p>
+      <div class="col"><button class="btn sm" id="btnConn">Connection to OBS</button><button class="btn sm" id="btnWelcome">Show the welcome again</button><button class="btn sm" id="stResetAll" title="Every Studio setting back to the start">Reset everything</button></div>
+      <div class="help"><b>Something not working?</b><p class="hint">Tell us what happened and which Obimo you have. We help you on Discord.</p><a class="btn primary deep" id="getHelp" href="https://discord.gg/h5DkTZNVdM" target="_blank" rel="noopener">Get help</a></div>
+    </section>
+  </header>
+
+  <!-- connection -->
+  <section class="card" id="connectCard" hidden><a href="?preview" class="btn sm" style="float:right">Preview offline</a>
+    <div class="row" style="gap:10px;margin-bottom:4px"><span class="spin" id="connSpin"></span><h3 id="connTitle" style="margin:0">Connecting to OBS…</h3></div>
+    <p id="connMsg" style="margin:6px 0 0">This takes a second.</p>
+    <div class="row" id="connRetryRow" style="margin-top:10px" hidden><button class="btn primary" id="btnRetry" style="flex:1">Try again</button></div>
+    <button class="btn primary" id="btnUseHere" style="margin-top:8px;width:100%" hidden></button>
+    <button class="btn ghost sm" id="btnManual" style="margin-top:8px;padding:0" hidden>Connect manually</button>
+    <div class="col" id="manualForm" style="margin-top:10px" hidden>
+      <div class="row">
+        <div class="field" style="flex:1"><span class="label">Host</span><input class="input" id="cHost" value="127.0.0.1" spellcheck="false"></div>
+        <div class="field" style="width:84px"><span class="label">Port</span><input class="input" id="cPort" value="4455" inputmode="numeric"></div>
+      </div>
+      <div class="field"><span class="label">Password</span><input class="input" id="cPass" type="password" placeholder="Server password (leave empty if auth is off)" autocomplete="off"></div>
+      <div class="row">
+        <button class="btn primary" id="btnConnect" style="flex:1">Connect</button>
+      </div>
+      <div class="hint" id="connectErr"></div>
+    </div>
+    <div class="help"><b>Still stuck?</b><a class="btn deep dark sm" id="connectHelp" href="https://discord.gg/h5DkTZNVdM" target="_blank" rel="noopener">Get help</a></div>
+  </section>
+
+  <!-- which camera and screen: shown for the first setup, later behind Sources -->
+  <section class="card" id="srcCard" hidden>
+    <button class="icon-btn" id="closeSources" title="Close sources" aria-label="Close sources" data-icon="x"></button>
+    <h3 id="srcTitle">Camera and screen</h3>
+    <p id="srcMsg"></p>
+    <div class="col">
+      <section class="camPicker" id="camPicker" aria-label="Which camera?">
+        <h3 class="group">Which camera?</h3>
+        <div class="camCards" id="camCards"></div>
+        <div class="hint" id="camHint" role="status"></div>
+        <div class="line" id="camShowRow"><span class="label">Show my camera</span><button class="switch" id="camShow"></button></div>
+        <div class="row"><button class="btn sm" id="camProps"></button><button class="link" id="camOther"></button></div>
+      </section>
+      <div class="src"><label class="label" for="scrSel">Source</label><select class="select" id="scrSel"></select></div>
+      <div class="src" id="displayRow" hidden><label class="label" for="displayPick">Display</label><select class="select" id="displayPick"></select></div>
+      <section class="openCaptures" id="openCaptures" aria-label="Choose what to share">
+        <div class="hint" id="currentCapture" role="status"></div>
+        <div class="bc-tabs"><button data-kind="windows">Open windows</button><button data-kind="displays">Full displays</button><button data-kind="inputs">Saved inputs</button></div>
+        <div class="row"><input type="search" id="windowSearch" class="input" aria-label="Search sources" placeholder="Find an app or window"><button class="icon-btn" id="refreshShare" aria-label="Refresh list" data-icon="refresh-cw"></button></div>
+        <div class="hint" id="shareMessage" role="status"></div>
+        <div id="shareItems"></div>
+      </section>
+      <div class="hint" id="sourceHint" hidden></div>
+      <button class="btn primary deep" id="stSetup" hidden>Set up Studio</button>
+    </div>
+  </section>
+
+  <main id="main" class="col" hidden>
+    <div class="notice warn" id="stMissing" hidden><div class="msg"><b>One step left:</b> in OBS open <b>Tools → Scripts</b>, press <b>+</b> and add <b>obimo.lua</b>.</div></div>
+    <div id="stBody" class="col" style="gap:10px" hidden>
+      <div class="canvas">
+        <div class="canvasTop">
+          <div class="hint" id="offlineNote" hidden>Offline preview</div>
+          <div class="line st-onrow"><span class="label">Studio in <b id="stSceneName">this scene</b></span><button class="switch" id="stHere" title="Switch the Studio composition on or restore the original scene items"></button></div>
+          <div class="utilities">
+            <button class="icon-btn" id="refreshPreview" title="Refresh preview" aria-label="Refresh preview" data-icon="refresh-cw"></button>
+            <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)" data-icon="undo-2"></button>
+            <button class="icon-btn" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo (Ctrl+Y)" data-icon="redo-2"></button>
+            <button class="icon-btn" id="grid" title="Thirds grid" aria-label="Thirds grid" data-icon="grid-3x3"></button>
+            <button class="icon-btn" id="eye" title="Hide editing guides" aria-label="Hide editing guides" data-icon="eye"></button>
+            <button class="btn sm" id="toggleLooks" title="Save this as a preset, or use a saved one" data-icon="bookmark" aria-controls="savedLooks" aria-expanded="false">Save</button>
+          </div>
+          <div class="looks" id="savedLooks" role="dialog" aria-labelledby="lookTitle" hidden>
+            <div class="line"><strong id="lookTitle">Save as preset</strong><button class="icon-btn" id="closeLooks" title="Close" aria-label="Close" data-icon="x"></button></div>
+            <div class="savePanel" id="savePanel"><span class="lookPic" id="lookPic"></span><input class="input" maxlength="32" id="lookName" aria-label="Preset name" autocomplete="off"><button class="btn primary" id="store">Save</button></div>
+            <div class="hint">Keeps every setting: layout, shape, zoom, colors, background, border, shadow, mouse and corners.</div>
+            <div id="saved"></div>
+          </div>
+          <div class="maker" id="maker" role="group" aria-label="New preset" hidden><span><b>New preset</b> <span id="makerStep"></span></span><button class="link" id="makerCancel">Cancel</button><button class="btn sm primary" id="makerSave">Name and save</button></div>
+        </div>
+        <div class="captureState" id="captureState" role="status"></div>
+        <div class="notice warn" id="noScreen" role="status" hidden><div class="msg"><span id="noScreenMsg"></span><div class="st-go"><button class="btn sm" id="reselect">Choose your screen</button></div></div></div>
+        <div class="inputStrip" id="inputStrip">
+          <button id="currentCam" data-icon="camera"><span></span></button>
+          <button id="currentScreen" data-icon="monitor"><span></span></button>
+        </div>
+        <div class="notice" id="stWhere" hidden><div class="msg"><span id="stWhereMsg"></span><div class="st-go" id="stGo"></div></div></div>
+
+        <!-- drag the screen or the camera, drag a corner handle to resize -->
+        <div class="st-stage" id="stStage" tabindex="0" role="group" title="Drag to move. Drag a corner handle to resize. Arrow keys nudge." aria-label="Drag to move, scroll to zoom or use the arrow keys to nudge.">
+          <img id="stStageImg" alt="">
+          <svg id="stStageSvg" viewBox="0 0 160 90" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="layerPad" id="layerPad">
+        <div class="stage-bar st-bar">
+          <div class="seg" id="stAdjWho"><button data-v="scr">Screen</button><button data-v="cam">Camera</button></div>
+          <div class="hint" id="current"></div>
+          <div class="spacer"></div>
+          <button class="btn sm" id="stAdjCenter" title="Center the selected layer">Center</button>
+          <button class="btn sm" id="stAdjReset" title="Back to where the layout puts it" aria-label="Reset selected frame" data-icon="rotate-ccw"></button>
+        </div>
+        <!-- one set of layer controls, whichever tab is open -->
+        <div class="st-bub" id="stBubbleRow">
+          <div class="st-pos" id="stPos" role="group"></div>
+          <div class="frameSliders">
+            <div class="ctl"><label class="label" for="stAdjSize">Size</label><input type="range" id="stAdjSize" min="20" max="200" step="1"><span class="val" id="stAdjSizeV"></span></div>
+            <div class="ctl" title="Turns it in 3D, like the Perspective layout"><label class="label" for="stAdjTilt">Angle</label><input type="range" id="stAdjTilt" min="-40" max="40" step="1"><span class="val" id="stAdjTiltV"></span></div>
+            <div class="seg" id="stSize"><button data-v="S">Small</button><button data-v="M">Medium</button><button data-v="L">Large</button></div>
+          </div>
+        </div>
+        <div class="hint stageHint" id="stageHint" hidden></div>
+        </div>
+      </div>
+
+      <div class="editor">
+
+      <div class="desk">
+      <nav class="rail" id="stTabs" aria-label="Pages"><button data-t="layout"><span>Layout</span></button><button data-t="camera"><span>Camera</span></button><button data-t="color"><span>Color</span></button><button data-t="bg"><span>Background</span></button><button data-t="border"><span>Border</span></button><button data-t="shadow"><span>Shadow</span></button><button data-t="style"><span>Style</span></button><button data-t="more"><span>Mouse</span></button><button data-t="corners"><span>Corners</span></button></nav>
+
+      <div class="controls">
+        <div class="favorites" id="favorites" aria-label="Presets"></div>
+      <section class="st-pane" data-t="layout" aria-label="Layout">
+        <div class="st-ph"><span>Layout</span><button class="btn sm" id="newPreset" title="Go through every page, then name and save it" data-icon="plus">New preset</button><button class="link" data-reset="layout" data-name="Layout">Reset</button></div>
+        <div class="hint" id="layoutNotice" hidden></div>
+        <div class="swipe" id="layoutRow">
+          <button class="icon-btn" id="rowBack" title="Earlier layouts" aria-label="Earlier layouts" data-icon="chevron-left"></button>
+          <div class="st-lay" id="stTypes" role="group" aria-label="Layouts"></div>
+          <button class="icon-btn" id="rowOn" title="More layouts" aria-label="More layouts" data-icon="chevron-right"></button>
+        </div>
+        <div class="layoutGrid" id="layoutGrid">
+          <div class="frameFields" id="bubbleOptions">
+            <div class="cards" id="shapeFields">
+              <button class="card" id="shapeCard" aria-expanded="false" aria-controls="shapeField"><i class="cardPic"><i></i></i><span><small>Shape</small><b></b></span></button>
+              <button class="card" id="ratioCard" aria-expanded="false" aria-controls="ratioField"><i class="cardPic"><i></i></i><span><small>Ratio</small><b></b></span></button>
+              <div class="cardOpen" id="shapeField" role="group" aria-label="Camera shape" hidden><div class="frameChoices" id="shapeChoices"></div>
+                <div class="ctl" id="camCurveRow" title="Only your camera. Your screen keeps its own corners."><label class="label" for="camCurve">Corner curve</label><input type="range" id="camCurve" min="1" max="200" step="1"><span class="val" id="camCurveV"></span></div></div>
+              <div class="cardOpen" id="ratioField" role="group" aria-label="Aspect ratio" hidden><div class="frameChoices" id="ratioChoices"></div></div>
+            </div>
+            <div class="line" id="stVarRow"><span class="label" id="stVarLabel">Screen</span><div class="seg" id="stVar"></div></div>
+          </div>
+        </div>
+        <div class="line" id="stSideRow"><span class="label">Camera</span><div class="seg" id="stSide"><button data-v="L">◀ Left</button><button data-v="R">Right ▶</button></div></div>
+        <details class="fine" id="adjustSection"><summary>Position & spacing</summary>
+          <div class="col">
+          <div class="ctl"><label class="label" for="offsetx">Horizontal</label><input type="range" id="offsetx" min="0" max="100" step="0.1"><span class="val" id="offsetxV"></span></div>
+          <div class="ctl"><label class="label" for="offsety">Vertical</label><input type="range" id="offsety" min="0" max="100" step="0.1"><span class="val" id="offsetyV"></span></div>
+          <div class="ctl" title="How much of the video the framed screen fills (90% is a good start)"><label class="label" for="stScale">Screen size</label><input type="range" id="stScale" min="70" max="100" step="1"><span class="val" id="stScaleV"></span></div>
+          <div class="ctl" id="insetRow"><label class="label" for="inset">Edge inset</label><input type="range" id="inset" min="0" max="180" step="1"><span class="val" id="insetV"></span></div>
+          <div class="ctl" id="balanceRow"><label class="label" for="balance">Camera share</label><input type="range" id="balance" min="18" max="46" step="1"><span class="val" id="balanceV"></span></div>
+          <div class="ctl" id="weaveRow"><label class="label" for="weave">Overlap</label><input type="range" id="weave" min="0" max="65" step="1"><span class="val" id="weaveV"></span></div>
+          <div class="ctl" id="spacingRow"><label class="label" for="spacing">Gap</label><input type="range" id="spacing" min="0" max="70" step="1"><span class="val" id="spacingV"></span></div>
+          <div class="line" id="frontRow"><span class="label">In front</span><div id="front" class="seg"><button data-v="cam">Camera</button><button data-v="scr">Screen</button></div></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="st-pane" data-t="camera" aria-label="Camera">
+        <div class="st-ph"><span>Camera</span><button class="link" data-reset="camera" data-name="Camera">Reset</button></div>
+        <div class="hint" id="cameraNotice" hidden></div>
+        <details class="fine" id="framing" open><summary>Framing & zoom</summary>
+          <div class="finder" id="finder">
+            <div class="cropMap" id="cropMap" tabindex="0" role="group" aria-label="Move camera crop with arrow keys. Home centers it." title="Scroll to zoom. Drag to position the crop."><img alt="" draggable="false"><span></span></div>
+            <div class="cropTools"><div class="seg"><button data-zoom="100">1×</button><button data-zoom="125">1.25×</button><button data-zoom="150">1.5×</button><button data-zoom="200">2×</button></div><button class="btn sm" id="cropCenter">Center</button></div>
+          </div>
+          <div class="ctl"><label class="label" for="stZoom">Zoom</label><input type="range" id="stZoom" min="100" max="250" step="1"><span class="val" id="stZoomV"></span></div>
+          <div class="ctl" id="panXRow"><label class="label" for="panX">Left / right</label><input type="range" id="panX" min="-100" max="100" step="1"><span class="val" id="panXV"></span></div>
+          <div class="ctl" id="panYRow"><label class="label" for="panY">Up / down</label><input type="range" id="panY" min="-100" max="100" step="1"><span class="val" id="panYV"></span></div>
+          <span class="hint" id="cropHelp"></span>
+          <div class="line"><span class="label">Mirror</span><button class="switch" id="stMirror"></button></div>
+        </details>
+        <div class="cameraFilePanel" id="cameraRecording"></div>
+      </section>
+
+      <section class="st-pane" data-t="color" aria-label="Color">
+        <div class="st-ph"><span>Color</span><button class="link" data-reset="color" data-name="Color">Reset</button></div>
+        <h3 class="group">Fix my light</h3>
+        <div class="faces" id="stClean"></div>
+        <div class="ctl"><span class="label">Brightness</span><input type="range" id="stC_brightness" min="-100" max="100" step="1"><span class="val" id="stC_brightnessV"></span></div>
+        <div class="ctl"><span class="label">Lift shadows</span><input type="range" id="stC_shadows" min="0" max="100" step="1"><span class="val" id="stC_shadowsV"></span></div>
+        <div class="ctl"><span class="label">Denoise</span><input type="range" id="stC_denoise" min="0" max="100" step="1"><span class="val" id="stC_denoiseV"></span></div>
+        <div class="ctl"><span class="label">Smooth skin</span><input type="range" id="stC_smooth" min="0" max="100" step="1"><span class="val" id="stC_smoothV"></span></div>
+        <div class="line"><span class="label">Your own fix</span><span class="row"><button class="btn sm" id="saveGrade">Save this</button><button class="btn sm" id="recallGrade">Use saved</button></span></div>
+        <details class="fine" id="filters"><summary>Filters <i class="st-now" id="filterName"></i></summary>
+          <div class="col">
+          <div class="faces" id="stLooks"></div>
+          <div class="ctl"><span class="label">Contrast</span><input type="range" id="stC_contrast" min="-50" max="50" step="1"><span class="val" id="stC_contrastV"></span></div>
+          <div class="ctl"><span class="label">Saturation</span><input type="range" id="stC_saturation" min="-100" max="100" step="1"><span class="val" id="stC_saturationV"></span></div>
+          <div class="ctl"><span class="label">Warmth</span><input type="range" id="stC_warmth" min="-100" max="100" step="1"><span class="val" id="stC_warmthV"></span></div>
+          </div>
+        </details>
+      </section>
+
+      <section class="st-pane" data-t="bg" aria-label="Background">
+        <div class="st-ph"><span>Background</span><button class="link" data-reset="bg" data-name="Background">Reset</button></div>
+        <div class="seg st-wrap" id="stBgType"><button data-v="image">Picture</button><button data-v="video">Video</button><button data-v="gradient">Gradient</button><button data-v="color">Color</button><button data-v="ambient">Blurred screen</button></div>
+        <input class="input" type="search" id="bgSearch" placeholder="Find a background…" aria-label="Search backgrounds">
+        <div class="st-thumbs" id="stBgTiles"></div>
+        <button class="link showAll" data-all="bg"></button>
+        <a class="btn primary deep getMore" id="bgMore" target="_blank" rel="noopener"><span></span></a>
+        <div class="hint" id="mediaHint"></div>
+        <div class="row" id="stBgOwn"><input class="input" id="stBgPath" aria-label="Your own picture or video" placeholder="Your own file: paste its path" style="flex:1;min-width:0"><button class="btn sm" id="stBgUse">Use</button></div>
+        <div class="line" id="stBgColorRow"><span class="label">Your own color</span><label class="swatch"><input type="color" id="stBgColor"></label></div>
+        <div class="ctl" id="stAmbRow" title="How dark the blurred screen is behind the frame"><span class="label">Darkness</span><input type="range" id="stAmbDim" min="20" max="100" step="1"><span class="val" id="stAmbDimV"></span></div>
+      </section>
+
+      <section class="st-pane" data-t="border" aria-label="Border">
+        <div class="st-ph"><span>Border</span><button class="link" data-reset="border" data-name="Border">Reset</button></div>
+        <div class="line" id="stStyleOnRow" title="Camera and screen can have the same border and shadow, or each their own"><span class="label">Style for</span><div class="seg" id="stStyleOn"><button data-v="both">Both</button><button data-v="screen">Screen</button><button data-v="camera">Camera</button></div></div>
+        <div class="stiles" id="stBorders"></div>
+        <div class="col options" id="borderOptions">
+        <div class="line" id="stBPosRow"><span class="label">Sits</span><div class="seg" id="stBPos"><button data-v="outside">Outside</button><button data-v="middle">Middle</button><button data-v="inside">Inside</button></div></div>
+        <div class="line" id="stSolidDirRow"><span class="label">Direction</span><div class="seg" id="stSolidDir"><button data-v="left">◀ Left</button><button data-v="down">▼ Down</button><button data-v="right">Right ▶</button></div></div>
+        <div class="ctl" id="stBorderWRow"><span class="label">Thickness</span><input type="range" id="stBorderW" min="20" max="500" step="5"><span class="val" id="stBorderWV"></span></div>
+        <div id="stSolid" class="col" style="gap:8px">
+          <div class="line"><span class="label">Color</span><label class="swatch"><input type="color" id="stBorderColor"></label></div>
+          <div class="ctl" title="How far the solid block sits out from the frame"><span class="label">Offset</span><input type="range" id="stSolidK" min="0" max="300" step="5"><span class="val" id="stSolidKV"></span></div>
+        </div>
+        <div id="stRim" class="col" style="gap:8px">
+          <div class="line"><span class="label">Rim color</span><label class="swatch"><input type="color" id="stRimColor"></label></div>
+          <div class="ctl"><span class="label">Rim strength</span><input type="range" id="stRimA" min="5" max="100" step="1"><span class="val" id="stRimAV"></span></div>
+        </div>
+        <div id="stSnake" class="col" style="gap:8px">
+          <div class="line"><span class="label">Light color</span><label class="swatch"><input type="color" id="stSnakeColor"></label></div>
+          <div class="ctl"><span class="label">Thickness</span><input type="range" id="stSnakeThick" min="2" max="16" step="1"><span class="val" id="stSnakeThickV"></span></div>
+          <div class="ctl"><span class="label">Glow</span><input type="range" id="stSnakeGlow" min="0" max="100" step="1"><span class="val" id="stSnakeGlowV"></span></div>
+          <div class="ctl" title="A faint line all the way round, between the light's laps"><span class="label">Base line</span><input type="range" id="stSnakeBase" min="0" max="100" step="1"><span class="val" id="stSnakeBaseV"></span></div>
+          <div class="ctl"><span class="label">Light length</span><input type="range" id="stSnakePulse" min="10" max="50" step="1"><span class="val" id="stSnakePulseV"></span></div>
+          <div class="ctl" title="Seconds for one trip round the frame"><span class="label">Lap time</span><input type="range" id="stSnakeLap" min="2" max="12" step="0.5"><span class="val" id="stSnakeLapV"></span></div>
+        </div>
+        <div id="stGlassRow" class="col" style="gap:8px">
+          <div class="ctl" title="0% = clear glass, only the light on its edges"><span class="label">Frost</span><input type="range" id="stFrost" min="0" max="100" step="1"><span class="val" id="stFrostV"></span></div>
+          <div class="ctl"><span class="label">Width</span><input type="range" id="stGlassWk" min="20" max="300" step="5"><span class="val" id="stGlassWkV"></span></div>
+          <div class="ctl" title="How strongly it bends the picture"><span class="label">Bend</span><input type="range" id="stGlass" min="0" max="100" step="1"><span class="val" id="stGlassV"></span></div>
+          <div class="ctl" title="The light on its edges"><span class="label">Shine</span><input type="range" id="stGlassShine" min="0" max="200" step="5"><span class="val" id="stGlassShineV"></span></div>
+          <div class="line"><span class="label">Tint</span><label class="swatch"><input type="color" id="stGlassColor"></label></div>
+        </div>
+        </div>
+      </section>
+
+      <section class="st-pane" data-t="shadow" aria-label="Shadow">
+        <div class="st-ph"><span>Shadow</span><button class="link" data-reset="shadow" data-name="Shadow">Reset</button></div>
+        <div class="stiles shadowList" id="stShadow"><button class="stile" data-v="none"><i></i>None</button><button class="stile" data-v="subtle"><i></i>Subtle</button><button class="stile" data-recipe="0"><i></i>Soft</button><button class="stile" data-recipe="1"><i></i>Lift</button><button class="stile" data-recipe="2"><i></i>Diffuse</button><button class="stile" data-v="deep"><i></i>Deep</button><button class="stile" data-recipe="3"><i></i>Hard</button></div>
+        <div class="hint" id="shadowHint"></div>
+        <div id="stShadowMore" class="col options">
+          <div class="ctl"><span class="label">Strength</span><input type="range" id="stShadowK" min="0" max="250" step="5"><span class="val" id="stShadowKV"></span></div>
+          <div class="ctl"><span class="label">Softness</span><input type="range" id="stShadowS" min="30" max="300" step="5"><span class="val" id="stShadowSV"></span></div>
+          <div class="ctl" title="How far below the frame it falls"><span class="label">Distance</span><input type="range" id="stShadowD" min="0" max="400" step="5"><span class="val" id="stShadowDV"></span></div>
+          <div class="line"><span class="label">Color</span><label class="swatch"><input type="color" id="stShadowColor"></label></div>
+        </div>
+      </section>
+
+      <section class="st-pane" data-t="style" aria-label="Style">
+        <div class="st-ph"><span>Style <i class="st-now" id="stStyleName"></i></span><button class="link" data-reset="style" data-name="Style">Reset</button></div>
+        <div class="st-styles" id="stStyles"></div>
+        <button class="link showAll" data-all="styles"></button>
+        <div class="styleOptions" id="styleOptions"><h3 class="group" id="styleBorderT">Border</h3><div id="styleBorder"></div><h3 class="group" id="styleShadowT">Shadow</h3><div id="styleShadow"></div></div>
+      </section>
+
+      <section class="st-pane" data-t="more" aria-label="Mouse">
+        <div class="st-ph"><span>Mouse</span><button class="link" data-reset="more" data-name="Mouse">Reset</button></div>
+        <div class="line"><span class="label">Show mouse</span><button class="switch" id="cursorMaster" role="switch" aria-label="Show mouse"></button></div>
+        <span class="hint" id="cursorHint"></span><div class="cursorGroup"><span class="label">Pointer style</span><div class="seg st-full" id="pointer"><button data-v="0">System</button><button data-v="1">Arrow</button><button data-v="2">Dot</button><button data-v="3">Target</button><button data-v="4">Custom</button></div><div class="ctl" id="trailRow"><span class="label">Trail</span><input aria-label="Trail" type="range" id="trail" min="0" max="100" step="1"><span class="val" id="trailV"></span></div><div class="cursorImport"><img id="cursorThumb" alt="Custom cursor" hidden><button class="btn sm" id="cursorUpload">Import icon</button><input hidden id="cursorFile" type="file" accept="image/png,image/jpeg,image/webp"><span class="hint">PNG, WebP or JPG · up to 2 MB</span></div>
+        <div class="line"><span class="label">Follow mouse</span><div class="seg" id="stFollow"><button data-v="off">Off</button><button data-v="clicks">After clicks</button><button data-v="always">Always</button></div></div>
+        <div class="ctl" id="stFZoomRow"><span class="label">Zoom</span><input type="range" id="stFZoom" min="120" max="300" step="5"><span class="val" id="stFZoomV"></span></div>
+        <div class="ctl" id="stFSpeedRow" title="How quickly it catches up with the mouse"><span class="label">Speed</span><input type="range" id="stFSpeed" min="25" max="300" step="5"><span class="val" id="stFSpeedV"></span></div>
+        <div class="ctl" id="stFHoldRow" title="How long it stays zoomed in after a click"><span class="label">Stay zoomed</span><input type="range" id="stFHold" min="1" max="8" step="0.5"><span class="val" id="stFHoldV"></span></div>
+        <div class="line"><span class="label">Click rings</span><button class="switch" id="stRings"></button></div>
+        <div id="stRingMore" class="col" style="gap:8px">
+          <div class="line"><span class="label">Accent color</span><label class="swatch"><input type="color" id="stRingColor"></label></div>
+          <div class="ctl"><span class="label">Effect size</span><input type="range" id="stRingSize" aria-label="Effect size" min="0" max="300" step="1"><span class="val" id="stRingSizeV"></span></div></div>
+        </div>
+        <div class="line motion"><span class="label">Layout motion</span><div class="seg" id="stMotion"><button data-v="off">Off</button><button data-v="gentle">Gentle</button><button data-v="smooth">Smooth</button><button data-v="snappy">Snappy</button><button data-v="bouncy">Bouncy</button></div></div>
+        <div class="line"><span class="label">Smooth scrolling</span><button class="switch" id="smoothScroll" title="Pages and lists glide instead of jumping"></button></div>
+      </section>
+
+      <section class="st-pane" data-t="corners" aria-label="Corners">
+        <div class="st-ph"><span>Corners</span><button class="link" data-reset="corners" data-name="Corners">Reset</button></div>
+        <div class="ctl" id="curveRow"><span class="label">Curvature</span><input aria-label="Curvature" type="range" id="curve" min="2" max="8" step="0.1"><span class="val" id="curveV"></span></div>
+        <div class="stiles st-corners" id="stCorners"></div>
+        <div class="hint" id="stCornerInfo"></div>
+        <div class="ctl" id="stRadiusRow"><span class="label">Corner size</span><input type="range" id="stRadius" min="2" max="200" step="0.1"><span class="val" id="stRadiusV"></span></div>
+        <div class="line" id="stEachRow"><span class="label">Each corner its own size</span><button class="switch" id="stEach"></button></div>
+        <div class="st-four" id="stFour">
+          <div class="ctl"><span class="label">↖ Top left</span><input type="range" id="stK0" min="0" max="300" step="5"><span class="val" id="stK0V"></span></div>
+          <div class="ctl"><span class="label">↗ Top right</span><input type="range" id="stK1" min="0" max="300" step="5"><span class="val" id="stK1V"></span></div>
+          <div class="ctl"><span class="label">↘ Bottom right</span><input type="range" id="stK2" min="0" max="300" step="5"><span class="val" id="stK2V"></span></div>
+          <div class="ctl"><span class="label">↙ Bottom left</span><input type="range" id="stK3" min="0" max="300" step="5"><span class="val" id="stK3V"></span></div>
+        </div>
+        <div class="ctl" title="Only the selected frame: its own corner size. Auto = the same as the rest"><span class="label" id="stAdjRadL">Own size</span><input type="range" id="stAdjRad" min="0" max="200" step="1"><span class="val" id="stAdjRadV"></span></div>
+        <div class="hint" id="frameHint"></div>
+        <div class="ctl" title="25% smooths edges in a reduced OBS preview. Lower values keep a harder edge."><span class="label">Edge softness</span><input type="range" id="stFeather" min="0" max="100" step="1"><span class="val" id="stFeatherV"></span></div>
+      </section>
+      <button class="nextPage" id="nextPage"><span></span></button>
+      </div>
+      </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- comes up from the bottom: a newer Obimo, or a message. studio-update.js -->
+  <aside class="note" id="note" aria-label="New version" hidden>
+    <div class="noteTop"><button class="noteHead" id="noteHead" aria-expanded="false" aria-controls="noteMore" title="Pull up to read, push down to put away"><i class="noteWho" id="noteWho" aria-hidden="true"></i><b id="noteTitle" role="status"></b><span class="noteUp" data-icon="chevron-up"></span></button><button class="icon-btn" id="noteClose" title="Put away" aria-label="Put away" data-icon="x"></button></div>
+    <div class="noteMore" id="noteMore" inert><div>
+      <ul id="noteList"></ul>
+      <div class="noteDo"><a class="btn primary deep" id="noteGo" target="_blank" rel="noopener">Get it</a></div>
+    </div></div>
+  </aside>
+</div>
+<div class="toast" role="status" id="toast"></div>
+
+<!-- OBS can open a new dock only 80 pixels wide. Then only this shows (studio.css). -->
+<div class="tooThin" role="status"><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M5 15.5C18 13.6 40 16.8 55 14.6M13.5 7C10 10.4 7 13 4.6 15.6c3.4 2 6.4 4.4 9.4 7.6M46 6.6c3.4 3 6 5.4 9.2 8-3.6 2.4-6.4 5-9 8.6"/></svg><p>Drag my edge to make me wider</p></div>
+
+<!-- first-time welcome: studio-welcome.js -->
+<section class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Obimo" tabindex="-1" hidden><div class="welcomeIn">
+  <h1 id="welcomeName"></h1>
+  <p class="welcomeLead">Make your webcam look good in OBS.</p>
+  <ol class="welcomeSteps">
+    <li id="welcomeConnect"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.2C9.6 2.6 2.6 10 3 20c.4 10 8 17 17.6 16.6C30.4 36.2 37 29 36.6 19 36.2 9.4 28.4 3 17.6 4.4"/><text x="20" y="26.5">1</text><path class="tick" d="M11 21.5c2.6 1.8 4.4 4 6 6.8 3-7 6.6-12 12.4-16.6"/></svg><div><h2>Connect to OBS</h2><p>This happens by itself. If not, open Tools > WebSocket Server Settings in OBS and tick Enable WebSocket server.</p></div></li>
+    <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M22 3C11 2.4 3.4 9.4 3.2 19.4 3 29.6 10.6 37 20.4 36.8 30.2 36.6 37.4 28.6 36.6 18.8 35.8 9.6 28 3.4 18.4 3.6"/><text x="20" y="26.5">2</text></svg><div><h2>Choose your camera and screen</h2><p>Pick your webcam and what you want to show. Then press Set up Studio.</p></div></li>
+    <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M18.6 3.4C8.8 4.4 2.4 11.6 3 21c.6 9.6 8.4 16.2 18 15.6 9.8-.6 16.4-8.2 15.6-17.8C35.8 9 27.6 2.4 16.4 4.6"/><text x="20" y="26.5">3</text></svg><div><h2>Pick a look</h2><p>Choose a layout, drag your camera where you like it, and record.</p></div></li>
+  </ol>
+  <button class="btn primary deep" id="welcomeStart">Let’s start</button>
+</div></section>
+
+<!-- the backgrounds that come with the Studio, then your own list if you made one -->
+<script src="backgrounds/backgrounds.js"></script>
+<script src="local-kit.js"></script>
+<script src="my-backgrounds.js"></script>
+
+<script>
+"use strict";
+/* ==========================================================================
+   Obimo: the panel. A small web page shown as a dock inside OBS.
+   It talks to OBS through OBS's own WebSocket server, on this PC only.
+     obimo.lua  draws the frames (filter "Obimo")
+     obimo-color.lua   camera clean-up  (filter "Obimo Clean")
+   ========================================================================== */
+const VERSION = "6.9.3";     // the same number everywhere: tools/check-version.cjs
+const CLEAN_KIND = "obimo_color_filter";
+let CLEAN_NAME = "Obimo Clean";      // stLoad finds the name it really has
+const CLEAN_KEYS = ["denoise", "smooth", "brightness", "shadows", "contrast", "saturation", "warmth"];
+const CLEAN_PRESETS = [
+  {name:"Soft light",v:{brightness:4,shadows:19,contrast:2,saturation:1,warmth:3,denoise:38,smooth:0}},
+  {name:"Cool LEDs",v:{brightness:1,shadows:10,contrast:1,saturation:-3,warmth:9,denoise:24,smooth:0}},
+  {name:"Light touch",v:{denoise:32,smooth:0,brightness:3,shadows:16,contrast:2,saturation:3,warmth:2}},
+  { name:"Dim room",v:{brightness:9,shadows:36,contrast:0,saturation:5,warmth:5,denoise:60,smooth:10} },
+  {name:"Daylight",v:{brightness:5,shadows:27,contrast:1,saturation:5,warmth:5,denoise:48,smooth:8}},
+  { name: "Off", v: {}, sw: "#2a2a2a" },
+  { name: "Natural", v: { denoise: 45, smooth: 15 }, sw: "linear-gradient(135deg,#9a8f84,#5d554d)" },
+  { name: "Clean", v: { denoise: 65, smooth: 30, shadows: 15 }, sw: "linear-gradient(135deg,#c9c2b8,#6f6a63)" },
+  { name: "Bright face", v: { denoise: 65, smooth: 30, shadows: 40, brightness: 8, saturation: 6 }, sw: "linear-gradient(135deg,#f3dcc2,#b08a66)" },
+  { name: "Low light", v: { denoise: 85, smooth: 45, shadows: 55, brightness: 12, contrast: -5, saturation: 8 }, sw: "linear-gradient(135deg,#ffe8c8,#8a6a4a)" },
+  { name: "Warm", v: { denoise: 60, smooth: 25, shadows: 30, warmth: 25, saturation: 8 }, sw: "linear-gradient(135deg,#ffc98a,#a8643a)" },
+];
+/* names used up to 5.5, still in saved looks */
+const CLEAN_RENAMED = { PIXY: "Light touch", Momo: "Dim room" };
+const cleanZero = () => Object.fromEntries(CLEAN_KEYS.map((k) => [k, 0]));
+const LS = "obimo.";
+const AUDIO_KIND = /wasapi|audio|pulse|coreaudio|alsa|jack|sndio|oss_input/i;
+const CAMERA_KIND = /^(dshow_input|av_capture_input|av_capture_input_v2|v4l2_input|macos-avcapture|droidcam|ndi_source|obs_ndi|camo)/i;
+const SCREEN_KIND = /^(monitor_capture|display_capture|screen_capture|xshm_input|pipewire|window_capture|game_capture|xcomposite)/;
+const ANCHORS = [[0,0],[.5,0],[1,0],[0,.5],[.5,.5],[1,.5],[0,1],[.5,1],[1,1]];
+
+/* ---------- tiny helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const round = (v, d = 0) => { const p = 10 ** d; return Math.round(v * p) / p; };
+const load = (k, d) => { try { const v = localStorage.getItem(LS + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch {} };
+/* Up to 6.9.0 everything was saved under another name. Brought over once, so nobody loses their presets. */
+if (!load("moved", false)) {
+  const was = "easycam.v2.", now = [[/^tuck5/, "state"], [/^tuck\.looks/, "presets"], [/^tuck\./, ""]];
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(was)) {
+      const name = LS + now.reduce((n, [a, b]) => n.replace(a, b), k.slice(was.length));
+      if (localStorage.getItem(name) === null) localStorage.setItem(name, localStorage.getItem(k));
+    }
+  } catch {}
+  save("moved", true);
+}
+function toast(msg, problem = false) {
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("on"); t.classList.toggle("problem", problem);
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("on"), problem ? 10000 : Math.min(6000, 1400 + 45 * String(msg).length));
+}
+function hexToObs(hex) { const n = parseInt(hex.slice(1), 16); const r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return ((255 * 2 ** 24) + (b << 16) + (g << 8) + r); }
+function obsToHex(c) { c = Number(c) >>> 0; const r = c & 255, g = (c >>> 8) & 255, b = (c >>> 16) & 255; return "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join(""); }
+
+/* ---------- SHA-256 (fallback if crypto.subtle is unavailable) ---------- */
+const K256 = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256js(msg) {
+  const ror = (x, n) => (x >>> n) | (x << (32 - n));
+  const l = msg.length, total = ((l + 9 + 63) >> 6) << 6;
+  const m = new Uint8Array(total); m.set(msg); m[l] = 0x80;
+  const dv = new DataView(m.buffer); const bits = l * 8;
+  dv.setUint32(total - 4, bits >>> 0); dv.setUint32(total - 8, Math.floor(bits / 2 ** 32));
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w = new Uint32Array(64);
+  for (let i = 0; i < total; i += 64) {
+    for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 64; t++) {
+      const s0 = ror(w[t-15], 7) ^ ror(w[t-15], 18) ^ (w[t-15] >>> 3);
+      const s1 = ror(w[t-2], 17) ^ ror(w[t-2], 19) ^ (w[t-2] >>> 10);
+      w[t] = (w[t-16] + s0 + w[t-7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      const t1 = (h + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + K256[t] + w[t]) | 0;
+      const t2 = ((ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+    H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+  }
+  const out = new Uint8Array(32); const odv = new DataView(out.buffer);
+  H.forEach((x, i) => odv.setUint32(i * 4, x >>> 0));
+  return out;
+}
+async function sha256b64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let hash = null;
+  try { if (window.crypto && crypto.subtle) hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); } catch { hash = null; }
+  if (!hash) hash = sha256js(bytes);
+  let s = ""; hash.forEach((b) => (s += String.fromCharCode(b)));
+  return btoa(s);
+}
+
+/* ---------- obs-websocket v5 client ---------- */
+class OBS {
+  constructor() { this.ws = null; this.id = 0; this.pending = new Map(); this.handlers = {}; this.onclose = null; }
+  on(ev, fn) { (this.handlers[ev] ||= []).push(fn); }
+  connect(url, password) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const fail = (e) => { if (!done) { done = true; reject(e); } };
+      let ws;
+      try { ws = new WebSocket(url); } catch (e) { return fail(e); }
+      this.ws = ws;
+      this.cancel = () => { clearTimeout(timer); fail(new Error("Connection cancelled.")); };
+      const timer = setTimeout(() => { fail(new Error("Timed out. Is OBS open with the WebSocket server on?")); try { ws.close(); } catch {} }, 5000);
+      ws.onerror = () => fail(new Error("Can't reach OBS at " + url + ". Is the WebSocket server enabled?"));
+      ws.onclose = (ev) => {
+        clearTimeout(timer);
+        if (!done) fail(new Error(ev.code === 4009 ? "Wrong password." : "Connection closed (" + ev.code + ")."));
+        else if (this.onclose) this.onclose(ev);
+        for (const p of this.pending.values()) p.reject(new Error("disconnected"));
+        this.pending.clear();
+      };
+      ws.onmessage = async (msg) => {
+        let m; try { m = JSON.parse(msg.data); } catch { return; }
+        if (!m || !m.d || ws.readyState !== 1) return;
+        if (m.op === 0) {
+          const d = { rpcVersion: 1, eventSubscriptions: 2047 | (1 << 19) };
+          if (m.d.authentication) {
+            if (!password) { fail(new Error("OBS needs a password.")); ws.close(); return; }
+            try {
+              const secret = await sha256b64(password + m.d.authentication.salt);
+              d.authentication = await sha256b64(secret + m.d.authentication.challenge);
+            } catch(err) { fail(err); this.close(); return; }
+          }
+          if (!done && ws.readyState === 1) {
+            try { ws.send(JSON.stringify({ op: 1, d })); } catch(err) { fail(err); this.close(); }
+          }
+        } else if (m.op === 2) {
+          clearTimeout(timer); done = true; resolve();
+        } else if (m.op === 7) {
+          const p = this.pending.get(m.d.requestId); if (!p) return;
+          this.pending.delete(m.d.requestId);
+          if (!m.d.requestStatus) return p.reject(new Error("Invalid OBS reply."));
+          if (m.d.requestStatus.result) p.resolve(m.d.responseData || {});
+          else { const e = new Error(m.d.requestStatus.comment || ("Request failed: " + m.d.requestType)); e.code = m.d.requestStatus.code; p.reject(e); }
+        } else if (m.op === 5) {
+          (this.handlers[m.d.eventType] || []).forEach((fn) => { try { fn(m.d.eventData || {}); } catch (e) { console.error(e); } });
+        }
+      };
+    });
+  }
+  call(requestType, requestData) {
+    return new Promise((resolve, reject) => {
+      if (!this.ws || this.ws.readyState !== 1) return reject(new Error("Not connected"));
+      const requestId = "r" + (++this.id);
+      const settle = fn => value => {
+        clearTimeout(timer); this.pending.delete(requestId); fn(value);
+      };
+      const p = { resolve:settle(resolve), reject:settle(reject) };
+      const timer = setTimeout(() => {
+        p.reject(new Error("OBS timed out on " + requestType + "."));
+        if (requestType !== "GetSourceScreenshot") this.close();
+      }, requestType === "GetSourceScreenshot" ? 4500 : 10000);
+      this.pending.set(requestId, p);
+      try { this.ws.send(JSON.stringify({ op: 6, d: { requestType, requestId, requestData } })); }
+      catch (err) { p.reject(err); }
+    });
+  }
+  send(requestType, requestData) { this.call(requestType, requestData).catch((e) => console.warn(requestType, e.message)); }
+  close() {
+    this.cancel?.();
+    this.handlers = {};
+    for(const p of this.pending.values()) p.reject(new Error("Connection closed."));
+    try { this.ws?.close(); } catch {}
+  }
+}
+
+/* ---------- state ---------- */
+const S = { obs: null, connected: false, cleanOk: true, MW: 1920, MH: 1080, cams: [], screens: [], cam: "", screen: "", scene: "", sceneUuid: "", studioMode: false };
+
+/* ---------- connection ---------- */
+/* connect screen: "connecting" (spinner only), "off" (WebSocket disabled), "password" (one-time form) */
+function setConn(state, detail) {
+  const t = {
+    connecting: ["Connecting to OBS…", "One moment."],
+    scoped: ["Studio is paused", "Studio starts again by itself when you switch back. Nothing in this collection was changed."],
+    off: ["Turn on OBS remote control", "In OBS open <b>Tools → WebSocket Server Settings</b>, tick <b>Enable WebSocket server</b> and press <b>OK</b>. Leave Obimo open: it connects by itself, no password to type."],
+    password: ["One-time setup", "In OBS open <b>Tools → WebSocket Server Settings</b>. Tick <b>Enable WebSocket server</b> and press <b>Apply</b>. Then press <b>Show Connect Info</b>, copy the Server Password and paste it below."],
+  }[state];
+  $("connSpin").hidden = state !== "connecting";
+  $("connTitle").textContent = t[0];
+  $("connMsg").innerHTML = t[1] + (detail ? `<br><span style="color:var(--err)">${esc(detail)}</span>` : "");
+  $("connRetryRow").hidden = state !== "off" && state !== "scoped";
+  $("manualForm").hidden = state !== "password";
+  $("btnManual").hidden = state === "password";
+  $("btnUseHere").hidden = true;
+}
+/* obimo.lua writes obimo-connection.js next to this page when OBS starts */
+function loadConnFile() {
+  return new Promise((res) => {
+    const s = document.createElement("script");
+    s.src = "obimo-connection.js?t=" + Date.now();
+    s.onload = () => { s.remove(); res(window.OBIMO_CONN || null); };
+    s.onerror = () => { s.remove(); res(null); };
+    document.head.appendChild(s);
+  });
+}
+
+/* The dock works only in a collection it belongs to, so it never writes to someone's other scenes:
+   the one named in its address (installer), else the one obimo.lua was loaded in, else one picked here. */
+const installedFor = () => new URLSearchParams(location.search).get("collection");
+const allowedCollections = () => installedFor() ? [installedFor()] :
+  [...new Set([(window.OBIMO_CONN || {}).collection, load("collection", "")].filter(Boolean))];
+
+function disconnectStudio() {
+  const previous = S.obs;
+  window.closeSharePicker?.();
+  S.obs = null; S.connected = false; stReady = false;
+  window.refreshCameraCrop?.();
+  clearTimeout(S.retryT); clearTimeout(S.hereT); clearTimeout(S.inputsT); clearTimeout(S.offT);
+  clearTimeout(stTimer); stTimer = 0; clearTimeout(stImgT); ++shotRevision;
+  clearTimeout(stApplyBg._t); clearTimeout(stApplyClean._t);
+  if (previous) { previous.onclose = null; previous.close(); }
+  $("stStageImg").removeAttribute("src"); $("stStage").classList.remove("img");
+  $("main").hidden = true; $("srcCard").hidden = true;
+  $("btnConnect").disabled = false;
+}
+function retryStudio(message) {
+  disconnectStudio();
+  setStatus("err","offline"); $("connectCard").hidden = false;
+  const wait = Math.min(15, 2 ** Math.min(S.retries || 0,4));
+  S.retries = (S.retries || 0) + 1;
+  setConn("connecting",message + " Retrying in " + wait + " s.");
+  $("connRetryRow").hidden = false;
+  S.retryT = setTimeout(() => connect(true),wait * 1000);
+}
+async function connect(silent) {
+  const host = $("cHost").value.trim() || "127.0.0.1", port = $("cPort").value.trim() || "4455", pass = $("cPass").value;
+  if(!/^[0-9]{1,5}$/.test(port) || +port < 1 || +port > 65535 || !/^(?:[a-zA-Z0-9._-]+|\[[a-fA-F0-9:]+\])$/.test(host)){
+    setConn("password","Enter a host name or IP address and a port from 1 to 65535.");
+    return;
+  }
+  disconnectStudio();
+  const obs = S.obs = new OBS();
+  $("connectCard").hidden = false;
+  setStatus("wait","connecting"); setConn("connecting");
+  $("connectErr").textContent = "";
+  $("btnConnect").disabled = true;
+  try {
+    await obs.connect("ws://" + host + ":" + port, pass);
+    if (S.obs !== obs) return;
+    // Docks survive collection switches. Confirm ownership before any setup or update.
+    const pause = () => {
+      if (S.obs !== obs) return;
+      disconnectStudio();
+      setTimeout(() => location.reload(), 1200);
+    };
+    obs.on("CurrentSceneCollectionChanging", pause);
+    obs.on("CurrentSceneCollectionChanged", pause);
+    const scope = await obs.call("GetSceneCollectionList");
+    if (S.obs !== obs) return;
+    const here = scope.currentSceneCollectionName, allowed = allowedCollections();
+    if (!allowed.includes(here)) {
+      // Stay connected, but only to hear about the next collection switch.
+      obs.onclose = () => { if (S.obs === obs) retryStudio("OBS disconnected."); };
+      S.retries = 0;
+      setStatus("wait","Paused");
+      setConn("scoped", allowed.length ? "Studio is set up in the “" + allowed[0] + "” scene collection." : "");
+      if (!installedFor()) {
+        const use = $("btnUseHere");
+        use.textContent = "Use Studio in “" + here + "”"; use.hidden = false;
+        use.onclick = () => { save("collection", here); connect(true); };
+      }
+      return;
+    }
+    S.connected = true;
+    obs.onclose = () => { if (S.obs === obs) retryStudio("OBS disconnected."); };
+    wireEvents(obs);
+    await bootstrap();
+    if (S.obs !== obs) return;
+    if (!S.auto) save("conn", {host,port});
+    S.retries = 0;
+    setStatus("ok", host === "127.0.0.1" || host === "localhost" ? "Connected" : host + ":" + port);
+    $("connectCard").hidden = true; $("main").hidden = false;
+  } catch (e) {
+    if (S.obs !== obs) return;
+    if (silent && !/password/i.test(e.message)) { retryStudio(e.message); return; }
+    // Nothing answers on this PC: a password cannot fix that. Say what does, and connect once it is on.
+    if (!silent && /^(127\.0\.0\.1|localhost)$/i.test(host) && /reach OBS|Timed out/.test(e.message)) {
+      const auto = await loadConnFile();
+      if (S.obs !== obs) return;
+      if (auto && auto.found) { disconnectStudio(); S.retries = 0; useConnFile(auto); return; }
+    }
+    disconnectStudio();
+    setStatus("err","offline");
+    S.auto = false; setConn("password",e.message);
+  } finally { if(S.obs === obs) $("btnConnect").disabled = false; }
+}
+window.addEventListener("pagehide",disconnectStudio);
+window.addEventListener("pageshow",e=>{ if(e.persisted) location.reload(); });
+function setStatus(kind, text) { $("statusDot").className = "dot " + kind; $("statusText").textContent = text; }
+
+function wireEvents(obs) {
+  const scene = () => readScene().then(stHereSync).catch(() => {});
+  obs.on("CurrentProgramSceneChanged", () => { if (!S.studioMode) scene(); });
+  obs.on("CurrentPreviewSceneChanged", () => { if (S.studioMode) scene(); });
+  obs.on("StudioModeStateChanged", (d) => { S.studioMode = d.studioModeEnabled; scene(); });
+  S.added = new Set();
+  for (const ev of ["SceneItemEnableStateChanged", "SceneItemCreated", "SceneItemListReindexed"]) obs.on(ev, (d) => {
+    if (!stReady || (S.sceneUuid ? d.sceneUuid !== S.sceneUuid : d.sceneName !== S.scene)) return;
+    if (ev === "SceneItemCreated") S.added.add(d.sceneItemId);
+    clearTimeout(S.hereT); S.hereT = setTimeout(() => stHereSync().catch(() => {}), d.sceneItemEnabled === false ? 300 : 0);   // something new may cover the picture: look at once
+  });
+  for (const ev of ["InputCreated", "InputRemoved", "InputNameChanged", "InputSettingsChanged", "SceneItemCreated", "SceneItemRemoved", "SceneItemEnableStateChanged"]) obs.on(ev, (d) => {
+    if(ev==="InputSettingsChanged" && d.inputName!==S.screen)return;
+    if(ev.startsWith("SceneItem") && ![ST_SCR,ST_CAM,STUDIO].includes(d.sceneName))return;
+    if(/^Obimo (picker|preview) \d+$/.test(d.inputName))return;
+    clearTimeout(S.inputsT);
+    S.inputsT = setTimeout(() => { if(S.obs === obs) loadSources().catch(() => {}); }, 120);
+  });
+  obs.on("InputSettingsChanged", d => { if (S.obs === obs) window.hotkeyEvent?.(d); });
+  obs.on("CustomEvent", d => {
+    if (S.obs !== obs) return;
+    if (d?.obimo === "reload") location.reload();
+    if (d?.obimo === "do") stRemote(d);
+  });
+
+}
+
+async function bootstrap() {
+  const obs = S.obs;
+  const [v, kinds, mode] = await Promise.all([
+    obs.call("GetVideoSettings"),
+    obs.call("GetSourceFilterKindList").then(r => r.sourceFilterKinds || []),
+    obs.call("GetStudioModeEnabled").catch(()=>({studioModeEnabled:false}))
+  ]);
+  if(S.obs !== obs) return;
+  S.MW = v.baseWidth; S.MH = v.baseHeight;
+  $("stStage").style.aspectRatio = S.MW + "/" + S.MH;
+  S.cleanOk = kinds.includes(CLEAN_KIND);
+  S.studioMode = !!mode.studioModeEnabled;
+  await readScene();
+  if(S.obs === obs) await stLoad(kinds);
+}
+
+/* the scene you are on (in OBS's Studio Mode: the one in the preview) */
+async function readScene() {
+  const obs = S.obs, rev = S.sceneRead = (S.sceneRead || 0) + 1; let r;
+  try { r = S.studioMode ? await obs.call("GetCurrentPreviewScene") : await obs.call("GetCurrentProgramScene"); }
+  catch { r = await obs.call("GetCurrentProgramScene"); }
+  if (obs !== S.obs || rev !== S.sceneRead) return;
+  S.scene = r.sceneName || ""; S.sceneUuid = r.sceneUuid || "";
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* ---------- which camera and which screen ---------- */
+async function loadSources() {
+  const obs = S.obs, rev = S.sourceRead = (S.sourceRead || 0) + 1;
+  const all = ((await S.obs.call("GetInputList")).inputs || []).filter((i) => !AUDIO_KIND.test(i.inputKind || "") && !Object.values(ST_BG).includes(i.inputName));
+  if (obs !== S.obs || rev !== S.sourceRead) return;
+  S.screens = all.filter((i) => SCREEN_KIND.test(i.inputKind || "")&&!/^Obimo (picker|preview) \d+$/.test(i.inputName));
+  // Only real cameras. A video, a web page or OBS's own virtual camera is never picked for you.
+  const info = {}, devices = all.filter((i) => CAMERA_KIND.test(i.inputKind || ""));
+  await Promise.all(devices.map((i) => obs.call("GetInputSettings", {inputName: i.inputName}).then((r) => (info[i.inputName] = r?.inputSettings || {}), () => {})));
+  if (obs !== S.obs || rev !== S.sourceRead) return;
+  S.camInfo = info;
+  S.cams = devices.filter((i) => !/obs[ -]virtual[ -]camera/i.test(info[i.inputName]?.video_device_id || ""));
+  S.camOthers = all.filter((i) => /^(ffmpeg_source|vlc_source|browser_source)/.test(i.inputKind || ""));   // a phone camera app: only when chosen by hand
+  const used = async (scene, list, previous) => {
+    try {
+      const {sceneItems} = await obs.call("GetSceneItemList", {sceneName: scene});
+      const matches = sceneItems.filter(i => list.some(x => x.inputName === i.sourceName));
+      return matches.find(i => i.sceneItemEnabled !== false) || matches.find(i => i.sourceName === previous) || matches[0];
+    } catch { return null; }
+  };
+  const keep = (cur, list) => (list.some((i) => i.inputName === cur) ? cur : (list[0] || {}).inputName || "");
+  // With several cameras the user chooses. Guessing picked the wrong one.
+  const keepCam = (cur) => ([...S.cams, ...S.camOthers].some((i) => i.inputName === cur) ? cur : S.cams.length === 1 ? S.cams[0].inputName : "");
+  const inUse = async () => {
+    const now = await used(ST_CAM, [...S.cams, ...S.camOthers], S.cam);
+    return now && now.sceneItemEnabled === false && !S.cams.some((i) => i.inputName === now.sourceName) ? used(ST_CAM, S.cams, S.cam) : now;
+  };
+  const [camera, screen, layout] = stReady ? await Promise.all([
+    inUse(),used(ST_SCR,S.screens,S.screen),
+    obs.call("GetSceneItemList",{sceneName:STUDIO}).catch(()=>null)
+  ]) : [];
+  if (obs !== S.obs || rev !== S.sourceRead) return;
+  S.cam = camera?.sourceName || keepCam(S.cam);
+  S.camLoose = stReady && !camera;      // known in OBS, but not in Studio yet
+  const standIn = S.camOthers.find((i) => i.inputName === S.cam);
+  if (standIn) S.cams = [...S.cams, standIn];
+  window.refreshCameraCrop?.();
+  const hiddenLayer = name => layout?.sceneItems?.some(i=>i.sourceName===name && i.sceneItemEnabled===false);
+  S.cameraHidden = hiddenLayer(ST_CAM) ? STUDIO : camera?.sceneItemEnabled===false ? ST_CAM : "";
+  S.screenHidden = hiddenLayer(ST_SCR) ? STUDIO : screen?.sceneItemEnabled===false ? ST_SCR : "";
+  window.refreshCaptureState?.();
+  S.screen = screen?.sourceName || keep(S.screen, S.screens);
+  const fillSel = (id, list, cur, none) => { $(id).innerHTML = list.length ? list.map((i) => `<option value="${esc(i.inputName)}">${esc(i.inputName)}</option>`).join("") : `<option value="">${none}</option>`; $(id).value = cur; };
+  fillSel("scrSel", S.screens, S.screen, "No screen in OBS yet");
+  $("stSetup").disabled = !S.cam || !S.screen;
+  window.paintCameras?.();
+  if (!stReady) sourcesText();
+  await window.refreshDisplays?.();
+}
+function sourcesText() {
+  const miss = [!S.cams.length && !S.cam && "<b>Video Capture Device</b> (your camera)", !S.screen && "<b>Display Capture</b> (your screen)"].filter(Boolean);
+  $("srcTitle").textContent = stReady ? "Camera and screen" : "Set up Studio";
+  $("srcMsg").innerHTML = stReady ? "Choose your camera, display or an open window." : miss.length
+    ? `First add ${miss.join(" and ")} in OBS: press <b>+</b> under <b>Sources</b>. This list updates by itself.`
+    : "Pick your camera and your screen, then press the button. Your own scenes are not changed.";
+}
+function showSources(show) { $("srcCard").hidden = !show; $("stSetup").hidden = stReady; sourcesText(); }
+async function pickSource(isCam, name) {
+  if (!name) return;
+  const previous=isCam?S.cam:S.screen;
+  if (isCam) S.cam = name; else S.screen = name;
+  if (isCam && !stReady) { $("stSetup").disabled = !S.cam || !S.screen; window.paintCameras?.(); }
+  if(!stReady&&!isCam) await window.refreshDisplays?.();
+  if (stReady) try { await stSwap(isCam, name); toast((isCam ? "Camera: " : "Screen: ") + name); } catch (e) { if(isCam) S.cam=previous;else S.screen=previous;await loadSources();toast(e.message, true); }
+}
+
+/* ==========================================================================
+   The Studio: the screen in a soft frame on a background, with the camera.
+   Built in helper scenes ("Studio: Layout" holds it all) with its own filter
+   (obimo.lua); the switch puts "Studio: Layout" into the scene you are on.
+   A layout change only sends new numbers to the filter, and the filter
+   glides there itself (springs), so no scene item is moved while it draws.
+   ========================================================================== */
+const ST_KIND = "obimo_frame_filter";      // the kind is saved in people's scenes: never rename it
+let ST_FILTER = "Obimo";      // stLoad finds the name it really has
+const STUDIO = "Studio: Layout", ST_SCR = "Studio: Screen", ST_CAM = "Studio: Camera", ST_AMB = "Studio: Ambient";
+const ST_BG = { color: "Studio BG Colour", image: "Studio BG Picture", video: "Studio BG Video" };
+/* backgrounds: the ones that come along (window.OBIMO_BG) plus your own list (window.OBIMO_MY_BG) */
+const plates=['Dune','Iris','Lagoon'];
+const plate=(name,ext)=>({group:"Flow",name,file:"plates/"+name+"."+ext,thumb:"plates/"+name+"-thumb.jpg"});
+const ST_LIB={images:plates.map(n=>plate(n,"jpg")),videos:plates.map(n=>plate(n,"mp4")),gradients:[]};
+for (const lib of [window.OBIMO_BG, window.STUDIO_LOCAL_KIT, window.OBIMO_MY_BG]) for (const k of Object.keys(ST_LIB)) ST_LIB[k].push(...((lib || {})[k] || []));
+const BG_FIRST = { type: "image", file: "plates/Iris.jpg" };   // what a new Studio opens with
+/* files that come with the Studio are listed relative to this folder; OBS needs the full path */
+const isAbs = (p) => /^([A-Za-z]:|[\\/])/.test(p);
+const stDir = () => (location.protocol === "file:" ? decodeURIComponent(location.pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/[^/]*$/, "") : (window.OBIMO_CONN || {}).dir || "");
+const absPath = (p) => (!p || isAbs(p) ? p : stDir() + p);
+const ST_SOLIDS = [["Black", "#0B0B0C"], ["Graphite", "#2A2A2E"], ["White", "#F4F4F5"], ["Indigo", "#5E51F8"], ["Purple", "#9B32E6"], ["Magenta", "#BA29AE"],
+  ["Pink", "#F73D8A"], ["Coral", "#F74A3A"], ["Orange", "#F1A335"], ["Lemon", "#EAF84C"], ["Lime", "#80EC34"], ["Green", "#2DCE3A"], ["Teal", "#2CCB89"], ["Blue", "#3887F7"]];
+const ST_MOTION = { off: null, gentle: { m: 3, d: 50, k: 170 }, smooth: { m: 1, d: 50, k: 400 }, snappy: { m: 0.5, d: 32, k: 400 }, bouncy: { m: 1, d: 16, k: 380 } };
+const ST_LOOK0 = { exposure: 1, contrast: 1, saturation: 1, warmth: 0, tint: 0, fade: 0, glow: 0 };
+const ST_LOOKS = [
+  ["Off", {}, "#8a8a8a,#4a4a4a"],
+  ["Warm", { warmth: 0.6, saturation: 1.06 }, "#ffc98a,#a8643a"],
+  ["Cool", { warmth: -0.55, tint: 0.1, saturation: 1.02 }, "#a9d2ff,#3d5d8a"],
+  ["Crisp", { contrast: 1.16, saturation: 1.1, exposure: 1.02 }, "#f2f2f2,#3a3a3a"],
+  ["Fade", { contrast: 0.88, fade: 0.6, saturation: 0.82 }, "#c9c2cf,#8d8594"],
+  ["Mono", { saturation: 0, contrast: 1.08 }, "#d8d8d8,#5a5a5a"],
+  ["Golden hour", { warmth: 1, exposure: 1.06, saturation: 1.15, fade: 0.12, glow: 0.2 }, "#ffd27a,#d0663a"],
+  ["Vivid", { saturation: 1.45, contrast: 1.1 }, "#ff5c8a,#3291ff"],
+  ["Noir", { saturation: 0, contrast: 1.38, exposure: 0.92 }, "#bdbdbd,#0a0a0a"],
+  ["Dreamy", { glow: 0.55, fade: 0.28, exposure: 1.05, saturation: 0.95 }, "#ffe3f1,#b9a3d9"],
+  ["Night", { warmth: -0.9, tint: -0.15, exposure: 0.82, saturation: 0.7, contrast: 1.05 }, "#3d5a9a,#0c1328"],
+];
+const ST_BORDERS = [["none", "None"], ["transparent", "Clear rim"], ["solid", "Solid"], ["snake", "Snake"], ["glass", "Glass"]];
+/* corner styles. Numbers are at 1080p (double them at 4K).
+   compact = 14.4 px, plain circle arc (camera 12 px)
+   smooth = continuous approximation: the curve starts
+            earlier and bends gradually, so there is no visible point where the straight
+            edge stops. Drawn as a superellipse (n = 5) over the displayed radius.
+   squircle = superellipse n = 4, as round as the frame allows */
+const ST_CORNERS = [
+ ["square","Square","Straight edges"],
+ ["compact","Compact","14.4 px at 1080p • matched to a 90% screen"],
+ ["round","Round","16 px circular arc at 1080p"],
+ ["smooth","Mac","32 px continuous curve at 1080p"],
+ ["squircle","Squircle","Half the shorter edge"],
+ ["custom","Custom","Adjust both size and curvature"]
+];
+const knownCorner = (k) => ST_CORNERS.some(c => c[0] === k) ? k : "compact";   // a style saved under an older name is Compact
+const ANCH_NAMES = { "0,0": "Top left", "0.5,0": "Top", "1,0": "Top right", "0,0.5": "Left", "0.5,0.5": "Middle", "1,0.5": "Right", "0,1": "Bottom left", "0.5,1": "Bottom", "1,1": "Bottom right" };
+const ST_SHAPES = [["circle", "Circle"], ["square", "Square"], ["wide", "Wide"], ["tall", "Tall"]];
+/* one tile per kind of layout; side, position, shape and styles are buttons under it */
+const ST_TYPES = [["bubble", "Bubble"], ["split", "Split"], ["fabric","Fabric"],["news","Presenter"],["rail","Sidebar"],["stack","Stack"],["persp","Perspective"], ["cam","Camera only"],["screen","Screen only"]];
+const ST_VARS = {
+ fabric:[["fabric","Rising"],["fabric-fall","Falling"],["fabric-even","Level"]],
+ rail:[["rail","Inset"],["rail-edge","Flush"]],
+ stack:[["stack","Above"],["stack-below","Below"]],      // the styles of each layout, shown as buttons under the tiles
+  bubble: [["bubble", "Framed"], ["bubble-full", "Full screen"]],
+  split: [["split", "Side"], ["split-overlap", "Overlap"], ["split-small", "Small cam"], ["split-50", "50/50"]],
+  news: [["news", "Side"], ["news-overlap", "Overlap"], ["news-full", "Full"]],
+  cam: [["cam-full", "Full"], ["cam-center", "Center"], ["cam-portrait", "Portrait"], ["cam-circle", "Circle"], ["cam-square", "Square"], ["cam-stretch", "Stretch"]],
+  screen: [["screen", "Framed"], ["screen-full", "Full"], ["screen-fit", "Stretch"]],
+};
+const ST_FULL = { "cam-full": "cam-center", "cam-stretch": "cam-center", "screen-full": "screen", "screen-fit": "screen" };   // full layouts and their framed version
+const stKind = (l) => ["bubble","fabric","rail","stack", "split", "news", "screen"].find((k) => l.startsWith(k)) || (l.startsWith("cam-") ? "cam" : l);
+const stKindLayout = (k) => (ST.vars || {})[k] || (ST_VARS[k] ? ST_VARS[k][0][0] : k);
+/* ready-made styles: one tap sets corners, shadow and border together; every setting stays editable below */
+const ST_SB = { border: "none", shadow: "subtle", shadowK: 100, shadowS: 100, shadowD: 100, shadowColor: "#000000" };
+const rim = (c, a = 100, w = 110) => ({ border: "transparent", rimColor: c, rimA: a, borderW: w, bPos: { transparent: "outside" } });
+const glow = (c, d = 0) => ({ shadowColor: c, shadowD: d, shadowK: 170, shadowS: 120 });
+const ST_STYLES = [      // the ready-made styles
+  ["none", "None", { shadow: "none" }], ["soft", "Soft", {}], ["float", "Float", { shadow: "deep", shadowS: 130, shadowD: 150 }],
+  ["glass", "Glass", { border: "glass", frost: 45, glass: 32, glassWk: 25, glassShine: 68, glassColor: "#FFFFFF", bPos: { glass: "middle" } }],
+  ["frost", "Frost", { border: "glass", frost: 68, glass: 42, glassWk: 36, glassShine: 60, glassColor: "#FFFFFF", bPos: { glass: "middle" } }],
+  ["crystal", "Crystal", { border: "glass", frost: 0, glass: 45, glassWk: 70, glassShine: 150, glassColor: "#FFFFFF", bPos: { glass: "outside" } }],
+  ["ring", "Ring", rim("#FFFFFF", 100, 150)], ["hairline", "Hairline", { ...rim("#FFFFFF", 60, 35), shadow: "none" }],
+  ["ink", "Ink", { ...rim("#0A0A0A", 90), shadow: "none" }], ["gold", "Gold", rim("#F5C451")], ["silver", "Silver", rim("#D7DCE2")],
+  ["rose", "Rose Gold", rim("#E8A898")], ["glow", "Glow", glow("#3291FF")], ["neon", "Neon", { ...rim("#FF5C8A", 100, 70), ...glow("#FF5C8A") }],
+  ["mint", "Mint", { ...rim("#3ECF8E", 100, 85), ...glow("#3ECF8E") }], ["lilac", "Lilac", { ...rim("#B49CFF", 100, 85), ...glow("#8B5CF6") }],
+  ["sunset", "Sunset", { ...rim("#FF8A3D", 100, 85), ...glow("#FF3D71", 50) }],
+  ["pop", "Pop", { border: "solid", solidDir: "right", borderW: 60, solidK: 45, borderColor: "#3291FF", shadow: "none" }],
+  ["bold", "Bold", { border: "solid", solidDir: "right", borderW: 110, solidK: 70, borderColor: "#000000", shadow: "none" }],
+  ["snake", "Snake", { border: "snake", bPos: { snake: "middle" } }],
+].map(([id, n, p]) => [id, n, { ...ST_SB, ...p }]);
+/* a small picture of each style for its button */
+function rimPx(w){return w<=35?w/35:w<=100?1+4*(w-35)/65:5+8*(w-100)/100}
+function stStyleCss(p) {
+  const a = (hex, o) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${o})`; };
+  const sh = [];
+  if (p.border === "transparent") sh.push(`0 0 0 ${Math.max(1, Math.round(p.borderW / 40))}px ${a(p.rimColor, p.rimA / 100)}`);
+  if (p.border === "solid") sh.push(`0 0 0 1.5px ${p.borderColor}`, `${Math.round(p.solidK / 15)}px ${Math.round(p.solidK / 15)}px 0 0 ${p.borderColor}`);
+  if (p.border === "glass") sh.push(`0 0 0 1px rgba(255,255,255,.8)`, `0 0 0 ${Math.round(2 + p.glassWk / 40)}px rgba(255,255,255,${(0.08 + p.frost / 300).toFixed(2)})`);
+  if (p.border === "snake") sh.push("0 0 0 2px #6989ff", "0 0 8px #6989ff");
+  if (p.shadow !== "none") sh.push(p.shadowD === 0 ? `0 0 11px ${a(p.shadowColor, 0.95)}` : `0 ${p.shadow === "deep" ? 7 : 4}px ${p.shadow === "deep" ? 13 : 9}px ${a(p.shadowColor, p.shadow === "deep" ? 0.8 : 0.6)}`);
+  return sh.length ? "box-shadow:" + sh.join(",") : "";
+}
+const stStyleNow = () => ST_STYLES.find(([, , p]) => Object.entries(p).every(([k, v]) => (k === "bPos" ? Object.entries(v).every(([b, w]) => ST.bPos[b] === w) : ST[k] === v)));
+/* the style on show: the exact one, or the one you clicked last and then changed */
+const stStyleOf = () => stStyleNow() || ST_STYLES.find(([id, , p]) => id === ST.styleId && id !== "none" && p.border === ST.border);
+/* what each Reset puts back */
+const ST_RESET = {
+  layout: ["sides","camAnchor","weave","balance","spacing","front","inset","layout", "side", "pos", "size", "sizes", "vars", "positions","camShape", "adj", "scale"],
+  corners: ["curve","corners", "radius", "cornerEach", "cornerK", "feather"],
+  style: ["styleId", "shadow", "shadowK", "shadowS", "shadowD", "shadowColor", "border", "bPos", "solidDir", "borderW", "solidK", "borderColor", "rimColor", "rimA", "snake", "snakeBase", "glass", "frost", "glassWk", "glassShine", "glassColor", "styleOn", "styleOther"],
+  border: ["border", "bPos", "solidDir", "borderW", "solidK", "borderColor", "rimColor", "rimA", "snake", "snakeBase", "glass", "frost", "glassWk", "glassShine", "glassColor"],
+  shadow: ["shadow", "shadowK", "shadowS", "shadowD", "shadowColor"],
+  bg: ["bg", "ambDim","mediaFiles"], camera: ["panX","panY", "zoom", "mirror"], color: ["look", "clean", "cleanV"],
+  more: ["motion","cursorOn","customIcon","pointer","trail","follow", "fzoom", "fhold", "fspeed", "rings", "ringColor", "ringSize"],
+};
+/* Camera and screen can each have their own border and shadow. The settings in ST belong to the one being edited
+   (styleOn: both, screen or camera), styleOther keeps those of the other one. Up to 6.5 the other one had no border. */
+const ST_OWN = ["styleId", ...ST_RESET.border, ...ST_RESET.shadow];
+const stStyle = (st, isCam) => st.styleOn === "both" || (st.styleOn === "camera") === isCam ? st : { ...st, ...(st.styleOther || { border: "none" }) };
+function stStyleFor(who) {
+  if (who === ST.styleOn) return;
+  const mine = JSON.parse(JSON.stringify(Object.fromEntries(ST_OWN.map((k) => [k, ST[k]]))));
+  if (ST.styleOn !== "both" && who !== "both") Object.assign(ST, JSON.parse(JSON.stringify(ST.styleOther || { border: "none" })));
+  ST.styleOther = who === "both" ? null : mine;
+  ST.styleOn = who;
+}
+/* the pages, in the order they follow each other. Only ST.tab is on screen. */
+const ST_PAGES = ["layout", "camera", "color", "bg", "border", "shadow", "style", "more", "corners"];
+const ST_MOVED = { shape: ["layout", "adjustSection"], cursor: ["more"], mouse: ["more"] };
+function stOpenPage(name) {
+  const [tab, section] = ST_MOVED[name] || [ST_PAGES.includes(name) ? name : "layout"];
+  ST.tab = tab;
+  if (section) $(section).open = true;
+  window.showPage?.(tab);
+}
+/* the first few choices, until Show all */
+const ST_FEW = { styles: 8, bg: 9 }, ST_ALL = {};
+const ST_SHAPED = ["fabric","rail","stack","bubble", "split", "news", "persp", "cam"];   // layouts whose camera can take another shape
+const ST_RATIOS = [["auto","Auto"], ["16:9", "16:9"], ["4:3", "4:3"], ["1:1", "1:1"], ["4:5", "4:5"], ["9:16", "9:16"]];
+const ST_RAT = { "16:9": 16 / 9, "4:3": 4 / 3, "1:1": 1, "4:5": 0.8, "9:16": 9 / 16 };
+const ST_CURVE = 12;   // Rounded, for the camera alone: 12 px on a 1080p canvas, in proportion on a bigger one
+const stCS = (k, st = ST) => {
+  const cs = { ...(k === "bubble" ? { s: "circle", r: "1:1" } : { s: "auto", r: "auto" }), ...((st.camShape || {})[k] || {}) };
+  if (cs.s === "rounded" && !cs.px) cs.px = ST_CURVE;
+  return cs;
+};
+/* old saved shapes (v3.9 to v4.1) become the new ones */
+function stMigShapes(st) {
+  const m = { circle: { s: "circle", r: "1:1" }, square: { s: "rounded", r: "1:1" }, wide: { s: "rounded", r: "16:9" }, tall: { s: "rounded", r: "9:16" }, auto: { s: "auto", r: "auto" } };
+  st.camShape = { ...(st.camShape || {}) };
+  if (st.shape && m[st.shape]) st.camShape.bubble = m[st.shape];
+  for (const [k, v] of Object.entries(st.shapes || {})) if (m[v]) st.camShape[k] = m[v];
+  delete st.shape; delete st.shapes;
+}
+const ST_CORNER_R = { compact: 14.4, round: 16, smooth: 32, squircle: 64, custom: 32 };   // each style's starting corner size (px at 1080p)
+const ST_SIDED = ["fabric","fabric-fall","fabric-even","rail","rail-edge","news-overlap","news-full","split", "split-overlap", "split-small", "split-50", "persp", "news"];
+const ADJ0 = { size: 100, x: 0, y: 0, tilt: 0, radius: 0, at: null };   // radius 0 = use the Corners setting, at = one of the nine places
+/* The place a frame is held in, or null when it was moved by hand or stands where its layout puts it.
+   A held frame keeps the same gap to the edges at every size, angle and shape. */
+function stPin(st, who) {
+  const a = st.adj[who], kind = stKind(st.layout);
+  if (a.at) return a.at;
+  if (who !== "cam" || a.x || a.y || a.free) return null;
+  if (kind === "bubble") return st.pos;
+  return kind === "cam" && !["cam-full", "cam-stretch"].includes(st.layout) ? st.camAnchor : null;
+}
+/* where a frame starts on one axis: frac 0, .5 or 1 of the free room, with a gap on both sides */
+const stPut = (frac, room, gap) => { const g = Math.min(gap, Math.max(0, room) / 2); return g + frac * (room - 2 * g); };
+const ST_DEF = { styleId: "", sides:{}, camAnchor:null, mediaFiles:{}, weave:24, balance:32, spacing:20, front:"cam", inset:32, cursorOn:true, customIcon:"", pointer:0, trail:0, panX:0, panY:0, curve:3, positions:{},
+  layout: "bubble", side: "L", pos: [1, 1], shape: "circle", size: "M", sizes: {},
+  bg: { ...BG_FIRST, color: "#5E51F8" }, ambDim: 60,
+  scale: 90, corners: "smooth", radius: 32, shadow: "subtle", shadowK: 100, shadowS: 100,
+  border: "none", styleOn: "both", styleOther: null, borderW: 100, solidK: 100, borderColor: "#000000", rimColor: "#FFFFFF", rimA: 35,
+  snake: { color: "#6989FF", thick: 5, glow: 30, pulse: 40, lap: 5 }, glass: 45,
+  look: "Off", clean: "Off", cleanV: {}, zoom: 100, mirror: false, motion: "smooth",
+  follow: "off", fzoom: 180, fhold: 2.5, fspeed: 100, rings: true, ringColor: "#FFFFFF", ringSize: 100, mon: null,
+  adj: { scr: { ...ADJ0 }, cam: { ...ADJ0 } }, adjWho: "cam", folds: { layout: true },
+  vars: {}, tab: "layout", camShape: {}, cornerEach: false, cornerK: [100, 100, 100, 100], shadowD: 100, shadowColor: "#000000",
+  glassWk: 25, glassShine: 68, glassColor: "#FFFFFF", snakeBase: 10, glassOut: true, bPos: { transparent: "outside", snake: "middle", glass: "middle" }, solidDir: "right", frost: 40, feather: 25, vNews: "news", vCam: "cam-full", vScr: "screen",
+};
+const ST = Object.assign(JSON.parse(JSON.stringify(ST_DEF)), load("state"+location.search,load("studioPlus"+location.search,load("studio", {}))));
+ST.adj = { scr: { ...ADJ0, ...((ST.adj || {}).scr || {}) }, cam: { ...ADJ0, ...((ST.adj || {}).cam || {}) } };
+ST.cleanV = { ...cleanZero(), ...(ST.cleanV || {}) };
+ST.clean = CLEAN_RENAMED[ST.clean] || ST.clean;
+ST.vars = { news: ST.vNews, cam: ST.vCam, screen: ST.vScr, ...(ST.vars || {}) };   // v4.0: one place for each layout's last style
+for (const k of Object.keys(ST.vars)) if (!ST.vars[k]) delete ST.vars[k];
+delete ST.folds; delete ST.mode; delete ST.vNews; delete ST.vCam; delete ST.vScr;
+let stReady = false, stZ = null, stTimer = 0;
+ST.tab = "layout";                                  // always opens at the top
+if (!ST.bg.file && ST_LIB.gradients[0]) ST.bg.file = ST_LIB.gradients[0].file;
+if (!ST.v3) { ST.corners = "smooth"; ST.radius = 32; ST.v3 = true; }
+if (!ST.v42) { stMigShapes(ST); ST.v42 = true; }
+ST.corners = knownCorner(ST.corners);
+if (!ST.v41) { if (ST.corners === "compact") ST.radius = 14.4; if (ST.corners === "squircle") ST.radius = 64; ST.v41 = true; }   // v4.1: every corner style has a size   // v3.9: the Mac-style corner is the new default
+if (String(ST.border).startsWith("solid-")) { ST.solidDir = ST.border.slice(6); ST.border = "solid"; }   // v3.9: one Solid tile, direction as buttons
+if (ST.glassOut === false && ST.bPos.glass === "outside") ST.bPos.glass = "inside";
+if(!ST.creator1){
+  if(ST.corners==="smooth" && ST.radius===22) ST.radius=32;
+  ST.creator1=true;
+}
+const stSave = () => save("state"+location.search, ST);
+
+const stFore = (p) => Math.max(0.5, 1 - 0.6 * Math.abs(p || 0));   // how much a turn narrows a frame (gentle: like a real camera)
+/* the screen's corner: [radius px, curve] at this canvas size */
+function stCorner(st, u) {
+  switch (st.corners) {
+    case "custom": return [st.radius*u,st.curve/2];case "square": return [0, 1];
+    case "compact": return [st.radius * u, 1];
+    case "round": return [st.radius * u, 1];
+    case "squircle": return [-1, 2];   // -1 = half the frame's short side
+    default: return [st.radius * u, 2.5];
+  }
+}
+
+/* Small, Medium and Large: the camera grows and the screen makes room. Every layout remembers its own size. */
+const ST_SIZE = { S: 0.75, M: 1, L: 1.3 };
+const stSizeOf = (st = ST, kind = stKind(st.layout)) => kind === "bubble" ? st.size : (st.sizes || {})[kind] || "M";
+
+/* Where the screen and camera go, in canvas pixels. null = hidden.
+   x is the left edge of what you see (q wide); w x h is the frame's own size. */
+function stGeom(st, W, H) {
+  const u = H / 1080, sc = st.scale / 100, A = W / H, z = ST_SIZE[stSizeOf(st)] || 1, share = Math.min(0.5, st.balance / 100 * z);
+  const [cr, cc] = stCorner(st, u);
+  const camR = cr < 0 ? -1 : st.corners==="compact" ? cr*5/6 : cr;
+  const card = (x, y, w, h, r = cr) => ({ x, y, w, h, q: w, p: 0, r, c: cc, show: true, fit: "cover", bleed: false });
+  const bleed = (x, y, w, h) => ({ x, y, w, h, q: w, p: 0, r: 0, c: 1, show: true, fit: "cover", bleed: true });
+  const full = () => bleed(0, 0, W, H);
+  const framed = (s = sc) => card(W * (1 - s) / 2, H * (1 - s) / 2, W * s, H * s);
+  const mid = (w, h, r) => card((W - w) / 2, (H - h) / 2, w, h, r);
+  const camLeft = st.side !== "R";
+  const mx = (g) => (camLeft ? g : { ...g, x: W - g.x - g.q, p: -g.p });
+  let scr = null, cam = null, camTop = true;
+  switch (st.layout) {
+    case "bubble": case "bubble-full": {
+      scr = st.layout === "bubble" ? framed() : full();
+      const cs = stCS("bubble", st), rr = cs.s === "circle" ? 1 : ST_RAT[cs.r] || 1;
+      const h = 0.33 * H * z / Math.pow(rr, 0.35), w = h * rr;      // 16:9 -> 0.27 H tall, 9:16 -> 0.40 H
+      const m = st.inset * u, [ax, ay] = st.pos;
+      cam = card(m + ax * (W - 2 * m - w), m + ay * (H - 2 * m - h), w, h, camR);
+      break;
+    }
+    case "fabric": case "fabric-even": case "fabric-fall": {
+      const d=st.layout==="fabric-even"?0:st.layout==="fabric"?1:-1;
+      const cw=W*share, sw=W*.9-cw+cw*st.weave/100, ch=H*.69;
+      cam=mx(card(W*.05,H*.5-ch/2+d*.085*H,cw,ch,camR));
+      scr=mx(card(W*.95-sw,(H-sw/A)/2-d*.065*H,sw,sw/A));
+      camTop=st.front==="cam"; break;
+    }
+    case "rail":case "rail-edge":{
+      const pad=st.layout==="rail"?W*.035:0, cw=W*share;
+      const sw=W-2*pad-cw-W*st.spacing/1000;
+      cam=mx(pad?card(pad,H*.065,cw,H*.87,camR):bleed(0,0,cw,H));
+      scr=mx(card(W-pad-sw,(H-sw/A)/2,sw,sw/A)); break;
+    }
+    case "stack":case "stack-below":{
+      const ch=H*share,sh=.9*H-ch-st.spacing*H/1000,sw=sh*A;
+      const up=st.layout==="stack",cw=Math.min(sw,ch*2.4);
+      cam=card((W-cw)/2,up?.05*H:.95*H-ch,cw,ch,camR);
+      scr=card((W-sw)/2,up?.95*H-sh:.05*H,sw,sh);break;
+    }
+    case "split": {      // tall camera card + screen card, same height, together as wide as the screen size
+      const gap = st.spacing / 1000 * W, h = Math.min((sc * W - gap) / (9 / 16 * z + A), 0.85 * H / Math.max(1, z)), ch = h * z;
+      const cw = ch * 9 / 16, sw = h * A, x0 = (W - cw - sw - gap) / 2;
+      cam = mx(card(x0, (H - ch) / 2, cw, ch, camR)); scr = mx(card(x0 + cw + gap, (H - h) / 2, sw, h)); break;
+    }
+    case "split-50": { const cw = W * (z < 1 ? 0.4 : z > 1 ? 0.6 : 0.5); cam = mx(bleed(0, 0, cw, H)); scr = mx(bleed(cw, 0, W - cw, H)); break; }
+    case "split-overlap": {
+      const sh = 0.78 * H, sw = sh * A, ch = 0.55 * H * z, cw = ch * 9 / 16, cx = 0.07 * W;
+      cam = mx(card(cx, (H - ch) / 2, cw, ch, camR)); scr = mx(card(cx + cw * 0.5, (H - sh) / 2, sw, sh)); break;
+    }
+    case "split-small": {
+      const sh = 0.82 * H, sw = sh * A, ch = 0.38 * H * z, cw = ch * 9 / 16;
+      cam = mx(card(0.05 * W, (H - ch) / 2, cw, ch, camR)); scr = mx(card(W * 0.95 - sw, (H - sh) / 2, sw, sh)); break;
+    }
+    case "persp": {      // Perspective: camera and screen turned towards each other, with room for borders and shadows
+      const ch = 0.55 * H * z, cw = ch * 9 / 16, m = 0.045 * W, gap = 0.035 * W;
+      const sq = W - 2 * m - cw - gap, sw = sq / 0.927, sh = sw / A;                               // shown width; a light turn keeps text readable
+      const c0 = { ...card(m, (H - ch) / 2, cw, ch, camR), p: 0.1 };                               // tall edge outside, 10% shorter inside
+      const s0 = { ...card(m + cw + gap, (H - sh) / 2, sw, sh), p: -0.1, q: sq };
+      cam = mx(c0); scr = mx(s0); break;
+    }
+    case "news": case "news-overlap": case "news-full": {
+      const cw = { news: 0.311 * z, "news-overlap": 0.397 * z, "news-full": 1 }[st.layout] * W;
+      const sw = st.layout === "news" ? Math.min(0.603 * W, W * 0.94 - cw) : 0.603 * W, sh = sw / A;
+      const sx = st.layout === "news" ? cw + (W - cw - sw) / 2 : st.layout === "news-overlap" ? 0.302 * W : W - sw - 0.035 * W;
+      cam = mx(bleed(0, 0, cw, H)); scr = mx(card(sx, (H - sh) / 2, sw, sh)); camTop = st.layout === "news"; break;   // screen over camera where they overlap
+    }
+    case "screen": scr = framed(z === 1 ? sc : Math.min(0.97, sc * z)); break;
+    case "screen-full": scr = full(); break;
+    case "screen-fit": scr = { ...full(), fit: "stretch" }; break;
+    case "cam-full": cam = full(); break;
+    case "cam-stretch": cam = { ...full(), fit: "stretch" }; break;
+    case "cam-center": { const w = 0.6 * W * z; cam = mid(w, w * 9 / 16, camR); break; }
+    case "cam-portrait": { const h = Math.min(0.92, 0.75 * z) * H; cam = mid(h * 9 / 16, h, camR); break; }
+    case "cam-circle": { const h = 0.62 * H * z; cam = mid(h, h, h / 2); cam.c = 1; cam.circle = true; break; }
+    case "cam-square": { const h = 0.62 * H * z; cam = mid(h, h, camR < 0 ? -1 : camR * 2); break; }
+  }
+  // another camera shape for Split, Presenter and Perspective: fitted inside the layout's camera place
+  const ck = stKind(st.layout), cs = stCS(ck, st);
+  if (cam && cs.s !== "auto" && ST_SHAPED.includes(ck)) {
+    if(ck==="news")camTop=true;
+    const g = cam;
+    if (ck !== "bubble") {              // fitted inside the layout's camera place, centred
+      const mm = g.bleed ? 0.12 : 0, aw = g.q * (1 - 2 * mm), ah = g.h * (1 - 2 * mm);
+      const rr = cs.s === "circle" ? 1 : ST_RAT[cs.r] || aw / ah;
+      let w = aw, h = w / rr; if (h > ah) { h = ah; w = h * rr; }
+      cam = { ...g, bleed: false, p: g.p, x: g.x + (g.q - w * (g.q / g.w)) / 2, y: g.y + (g.h - h) / 2, w, h, q: w * (g.q / g.w) };
+    }
+    if(st.layout==="news-full" || st.layout==="news-overlap"){
+      const room=st.side==="R"?W-scr.x-scr.q:scr.x;
+      const maxW=Math.max(.16*W,room-.04*W);
+      const factor=Math.min(1,maxW/cam.q);
+      cam.q*=factor;cam.w*=factor;cam.h*=factor;
+      cam.x=st.side==="R"?W-(room+cam.q)/2:(room-cam.q)/2;
+      cam.y=(H-cam.h)/2;
+    }
+    const mn = Math.min(cam.w, cam.h);
+    if(cs.s==="pill") Object.assign(cam,{r:mn/2,c:1,circle:true});else if (cs.s === "circle") Object.assign(cam, { r: mn / 2, c: 1, circle: true });
+    else if (cs.s === "squircle") Object.assign(cam, { r: mn / 2, c: 2, sq: true });
+    else if (cs.s === "square") Object.assign(cam, { r: 0, c: 1 });
+    else if (cs.px) Object.assign(cam, { r: cs.px * u, c: 1, own: true });   // rounded, with the curve chosen for the camera alone
+    else Object.assign(cam, { r: camR, c: cc });
+  }
+  if(ck==="cam"&&cam&&!cam.bleed&&st.camAnchor){
+    const pad=st.inset*u;
+    cam.x=pad+st.camAnchor[0]*(W-2*pad-cam.q);
+    cam.y=pad+st.camAnchor[1]*(H-2*pad-cam.h);
+  }
+  const adj = (g, who) => {       // the Adjust sliders, on top of the layout
+    if (!g) return g;
+    const a = st.adj[who], pin = stPin(st, who);
+    const s = Math.min(a.size / 100, W/g.q, H/g.h), cx = g.x + g.q / 2 + a.x * W / 100, cy = g.y + g.h / 2 + a.y * H / 100;
+    const moved = s !== 1 || a.x || a.y || a.tilt;
+    const o = { ...g, w: g.w * s, h: g.h * s, p: Math.max(-0.5, Math.min(0.5, (g.p || 0) + a.tilt / 100)) };
+    o.q = g.q * s * stFore(o.p) / stFore(g.p || 0);
+    o.x = cx - o.q / 2; o.y = cy - o.h / 2;
+    if (g.bleed && moved) { o.bleed = false; o.r = cr; o.c = cc; }
+    if (g.circle || g.sq) o.r = Math.min(o.w, o.h) / 2;
+    else if (a.radius > 0 && !o.bleed && !g.own && !(g===cam && cs.s==="square")) { o.r = a.radius * u; o.c = g.c; }
+    if (o.r < 0) o.r = Math.min(o.w, o.h) / 2;    // Squircle spans half the shorter side.
+    if (pin) {      // a full-height or full-width frame stays flush with the edges
+      const gap = g.bleed && !moved ? 0 : st.inset * u;
+      o.x = stPut(pin[0], W - o.q, gap); o.y = stPut(pin[1], H - o.h, gap);
+    }
+    // Keep both axes reachable, even after dragging an anchored bubble across the canvas.
+    const keep=(n,max)=>Math.min(Math.max(0,max),Math.max(Math.min(0,max),n));
+    o.x=keep(o.x,W-o.q);o.y=keep(o.y,H-o.h);
+    o.r=Math.min(o.r,o.w/2,o.h/2);
+    return o;
+  };
+  return { scr: adj(scr, "scr"), cam: adj(cam, "cam"), camTop };
+}
+
+function stLayer(g, isCam) {
+  const sp = ST_MOTION[ST.motion];
+  const windowSource=S.screens.some(i=>i.inputName===S.screen&&i.inputKind==="window_capture");
+  const effects=!isCam&&!windowSource&&ST.cursorOn&&ST.ringSize>0;
+  const st = stStyle(ST, isCam);
+  const s = {
+    pointer:effects?ST.pointer:0, custom_icon:effects&&ST.pointer===4?ST.customIcon:"", trail:effects?ST.trail/100:0, pan_x:isCam?ST.panX/100:0, pan_y:isCam?ST.panY/100:0, mode: "frame", x: g.x, y: g.y, w: g.w, h: g.h, qw: g.q, persp: g.p || 0, radius: g.r, curv: g.c, show: !!g.show, fit: g.fit,
+    shadow: g.bleed ? "none" : st.shadow, border: g.bleed ? "none" : st.border === "solid" ? "solid-" + st.solidDir : st.border,
+    b_pos: st.bPos[st.border] || "outside", glass_frost: st.frost / 100, feather: ST.feather / 100,
+    shadow_d: st.shadowD / 100, shadow_color: hexToObs(st.shadowColor), glass_wk: st.glassWk / 100, glass_shine: st.glassShine / 100,
+    glass_color: hexToObs(st.glassColor), snake_base: st.snakeBase / 100,
+    ...((k) => ({ corner_tl: k[0], corner_tr: k[1], corner_br: k[2], corner_bl: k[3] }))(g.circle || !ST.cornerEach ? [1, 1, 1, 1] : ST.cornerK.map((v) => v / 100)),
+    shadow_k: st.shadowK / 100, shadow_s: st.shadowS / 100, border_w: st.borderW / 100, solid_k: st.solidK / 100,
+    border_color: hexToObs(st.border === "transparent" ? st.rimColor : st.borderColor), rim_a: st.rimA / 100,
+    snake_color: hexToObs(st.snake.color), snake_thick: st.snake.thick, snake_glow: st.snake.glow / 100,
+    snake_pulse: st.snake.pulse / 100, snake_lap: st.snake.lap, glass_int: st.glass / 100, glass_out: ST.glassOut !== false,
+    anim: !!sp, spring_m: sp ? sp.m : 1, spring_d: sp ? sp.d : 50, spring_k: sp ? sp.k : 400,
+    zoom: isCam ? ST.zoom / 100 : 1, mirror: isCam && !!ST.mirror,
+    // cursor follow and click rings: screen only
+    follow: isCam || windowSource || !ST.cursorOn ? "off" : ST.follow, follow_zoom: ST.fzoom / 100, follow_hold: ST.fhold, follow_speed: ST.fspeed / 100,
+    rings: effects && !!ST.rings, ring_color: hexToObs(ST.ringColor), ring_size: ST.ringSize / 100,
+    mon_x: (ST.mon || {}).x || 0, mon_y: (ST.mon || {}).y || 0, mon_w: (ST.mon || {}).w || S.MW, mon_h: (ST.mon || {}).h || S.MH,
+  };
+  const look = isCam ? (ST_LOOKS.find((l) => l[0] === ST.look) || ST_LOOKS[0])[1] : {};
+  return Object.assign(s, ST_LOOK0, look);
+}
+
+/* sends the layout to both filters; the filters glide there themselves */
+function stPush() {
+  clearTimeout(stTimer); stTimer = 0;
+  ++shotRevision;
+  const obs = S.obs;
+  if(!S.connected || !obs || !stReady) { stSave(); return Promise.resolve(); }
+  obs.dirty = true;
+  if(!obs.flush) obs.flush = (async()=>{
+    try {
+      while (obs.dirty && S.obs === obs && stReady && S.connected) {
+        obs.dirty = false;
+        try { await sendGeometry(obs); }
+        catch(e) { if(S.obs === obs) toast("Layout update failed. " + e.message, true); }
+      }
+      if (S.obs === obs) { stSave(); stShotBurst(); }
+    } finally { obs.flush = null; }
+  })();
+  return obs.flush;
+}
+// Change the OBS capture switch only after an explicit cursor edit. Never on connect.
+function systemPointer(st){return !!st.cursorOn&&(!st.pointer||st.ringSize===0)}
+let lastPointerPolicy=systemPointer(ST),lastPointerSource=null;
+async function syncSystemPointer(obs){
+  const inputName=S.screen,visible=ST.cursorOn&&(systemPointer(ST)||S.screens.some(i=>i.inputName===S.screen&&i.inputKind==="window_capture"));
+  const kind=S.screens.find(i=>i.inputName===inputName)?.inputKind;
+  if(!inputName||!["window_capture","monitor_capture"].includes(kind))return;
+  if(visible===lastPointerPolicy&&(!lastPointerSource||lastPointerSource===inputName))return;
+  if(S.obs!==obs||!S.connected||!stReady)return;
+  await obs.call("SetInputSettings",{inputName,inputSettings:{[kind==="window_capture"?"cursor":"capture_cursor"]:visible},overlay:true});
+  if(S.obs===obs){lastPointerPolicy=visible;lastPointerSource=inputName}
+}
+/* While a slider or frame is dragged, send only the settings that changed. The first write after
+   a pause sends everything, so the filter always ends up matching the dock. */
+const SENT_FOR = 2000;
+async function sendLayer(obs, sourceName, settings) {
+  const sent = obs.sent || (obs.sent = {}), last = sent[sourceName], at = Date.now();
+  let changed = settings, full = at;
+  if (last && at - last.full < SENT_FOR) {
+    changed = Object.fromEntries(Object.entries(settings).filter(([k, v]) => last.settings[k] !== v));
+    full = last.full;
+    if (!Object.keys(changed).length) return;
+  }
+  delete sent[sourceName];     // if this write fails, the next one sends everything
+  await obs.call("SetSourceFilterSettings", { sourceName, filterName: ST_FILTER, filterSettings: changed, overlay: true });
+  sent[sourceName] = { settings, full };
+}
+async function sendGeometry(obs) {
+  const g = stGeom(ST, S.MW, S.MH);
+  if (g.scr) ST.lastScr = g.scr;
+  if (g.cam) ST.lastCam = g.cam;
+  const scr = g.scr || { ...(ST.lastScr || stGeom({ ...ST, layout: "screen" }, S.MW, S.MH).scr), show: false };
+  const cam = g.cam || { ...(ST.lastCam || stGeom({ ...ST, layout: "bubble" }, S.MW, S.MH).cam), show: false };
+  await Promise.all([
+    sendLayer(obs, ST_SCR, stLayer(scr, false)),
+    sendLayer(obs, ST_CAM, stLayer(cam, true)),
+  ]);
+  if(!obs.dirty)await syncSystemPointer(obs);
+  if (S.obs === obs && !obs.dirty && stZ !== g.camTop) {
+    await stOrder(g.camTop);
+    if(S.obs === obs) stZ = g.camTop;
+  }
+}
+function stQueue() { ++shotRevision; if (!stTimer) stTimer = setTimeout(stPush, 30); }   // setTimeout, not rAF: a hidden dock gets no frames
+
+async function stOrder(camTop) {
+  const obs = S.obs;
+  const items = (await obs.call("GetSceneItemList", { sceneName: STUDIO })).sceneItems || [];
+  const top = items.find((i) => i.sourceName === (camTop ? ST_CAM : ST_SCR));
+  if (top && top.sceneItemIndex !== items.length - 1)
+    await obs.call("SetSceneItemIndex", { sceneName: STUDIO, sceneItemId: top.sceneItemId, sceneItemIndex: items.length - 1 });
+}
+
+function revealBackdrop(){
+  const next={"bubble-full":"bubble","screen-full":"screen","screen-fit":"screen","cam-full":"cam-center","cam-stretch":"cam-center","split-50":"split","news-full":"news-overlap"}[ST.layout];
+  if(next){switchLayout(next);ST.vars[stKind(next)]=next;}
+  const g=stGeom(ST,160,90);
+  const covered=o=>o&&o.q>157&&o.h>88;
+  if(covered(g.scr)||covered(g.cam)){
+    if(covered(g.scr))ST.adj.scr={...ADJ0};
+    if(covered(g.cam))ST.adj.cam={...ADJ0};
+    ST.scale=90;
+  }
+  if(next||covered(g.scr)||covered(g.cam)){stRender();stPush();toast("Framed to show the background · Undo to restore");}
+}
+function applyVisibleBg(){revealBackdrop();return stApplyBg()}
+let bgSeq=0,bgWork=Promise.resolve();
+function stApplyBg(){
+ const seq=++bgSeq,obs=S.obs;
+ bgWork=bgWork.catch(()=>{}).then(()=>{if(seq===bgSeq&&obs===S.obs)return writeBackdrop()});
+ return bgWork;
+}
+async function writeBackdrop() {
+  if (!stReady || !S.connected || !S.obs) { stSave(); return; }
+  const obs = S.obs; ++shotRevision;
+  const b = {...ST.bg}, call = (t, d) => obs.call(t, d);
+  const show = { [ST_BG.color]: true, [ST_BG.image]: b.type === "gradient" || b.type === "image", [ST_BG.video]: b.type === "video", [ST_AMB]: b.type === "ambient" };
+  if ((show[ST_BG.image] || show[ST_BG.video]) && !b.file) throw new Error("Choose a background file first.");
+  const items = (await call("GetSceneItemList", { sceneName: STUDIO })).sceneItems || [];
+  for (const [name, active] of Object.entries(show)) {
+    if (active && !items.some(i => i.sourceName === name))
+      throw new Error(name + " is missing from " + STUDIO + ". Restore the source or run Studio setup again.");
+  }
+  await call("SetInputSettings", { inputName: ST_BG.color, inputSettings: { color: hexToObs(b.type === "color" ? b.color : "#0B0B0C") } });
+  if ((b.type === "gradient" || b.type === "image") && b.file) await call("SetInputSettings", { inputName: ST_BG.image, inputSettings: { file: absPath(b.file) } });
+  if (b.type === "video" && b.file) await call("SetInputSettings", { inputName: ST_BG.video, inputSettings: { local_file: absPath(b.file), is_local_file: true, looping: true } });
+  for (const [src, on] of Object.entries(show)) {
+    const it = items.find((i) => i.sourceName === src);
+    if (it && on) {
+      const media = src === ST_BG.image || src === ST_BG.video;
+      await stFill(STUDIO, it.sceneItemId, media ? "OBS_BOUNDS_SCALE_OUTER" : "OBS_BOUNDS_STRETCH", obs);
+    }
+    if (it && it.sceneItemEnabled !== on) await call("SetSceneItemEnabled", { sceneName: STUDIO, sceneItemId: it.sceneItemId, sceneItemEnabled: on });
+  }
+  if (b.type === "ambient")
+    await call("SetSourceFilterSettings", { sourceName: ST_AMB, filterName: ST_FILTER, filterSettings: { mode: "ambient", amb_dim: ST.ambDim / 100, amb_sat: 1.2, amb_zoom: 1.15 }, overlay: true });
+  stSave(); stShotBurst();
+}
+
+/* the clean-up looks (denoise, face light), on the Studio camera only */
+async function stApplyClean() {
+  if (!stReady || !S.connected || !S.obs) { stSave(); return; }
+  const obs = S.obs; ++shotRevision;
+  const p = CLEAN_PRESETS.find((x) => x.name === ST.clean);
+  if (p) ST.cleanV = { ...cleanZero(), ...p.v };
+  const vals = { ...cleanZero(), ...ST.cleanV };
+  let has = true;
+  try { await obs.call("GetSourceFilter", { sourceName: ST_CAM, filterName: CLEAN_NAME }); } catch (err) { if(!err.code) throw err; has = false; }
+  if (!has && Object.values(vals).every((v) => !v)) { stSave(); return; }
+  if (!has) {
+    if (!S.cleanOk) throw new Error("Add obimo-color.lua in OBS, Tools, Scripts first.");
+    await obs.call("CreateSourceFilter", { sourceName: ST_CAM, filterName: CLEAN_NAME, filterKind: CLEAN_KIND, filterSettings: vals });
+    await obs.call("SetSourceFilterIndex", { sourceName: ST_CAM, filterName: CLEAN_NAME, filterIndex: 0 });
+  } else {
+    await obs.call("SetSourceFilterSettings", { sourceName: ST_CAM, filterName: CLEAN_NAME, filterSettings: vals, overlay: true });   // all zero = no cost
+  }
+  stSave(); stShotBurst();
+}
+
+/* one source, as big as the canvas, in one of the Studio's own helper scenes */
+const stFill = (scene, id, boundsType, obs = S.obs) => obs.call("SetSceneItemTransform", { sceneName: scene, sceneItemId: id, sceneItemTransform: {
+  positionX: 0, positionY: 0, rotation: 0, alignment: 5, boundsType, boundsAlignment: 0, boundsWidth: S.MW, boundsHeight: S.MH,
+  cropLeft: 0, cropRight: 0, cropTop: 0, cropBottom: 0 } });
+/* Everything in Studio is as big as the canvas. When someone changes that size later (OBS: Settings, Video), Studio follows.
+   Only items that still have the old size: one you made smaller yourself stays as it is. */
+async function stFitCanvas() {
+  const obs = S.obs, near = (a, b) => Math.abs(a - b) < 1;
+  const read = async (sceneName) => ((await obs.call("GetSceneItemList", { sceneName })).sceneItems || []).map((i) => ({ sceneName, i, t: i.sceneItemTransform || {} }));
+  const mark = (await read(STUDIO)).find(({ i }) => i.sourceName === ST_SCR), was = mark?.t;
+  if (!(was?.boundsWidth > 0) || (near(was.boundsWidth, S.MW) && near(was.boundsHeight, S.MH))) return;
+  const own = [STUDIO, ST_SCR, ST_CAM, ST_AMB], { scenes = [] } = await obs.call("GetSceneList");
+  const items = (await Promise.all(scenes.map((s) => read(s.sceneName)))).flat().filter(({ sceneName, i, t }) => i.sceneItemId !== mark.i.sceneItemId || sceneName !== STUDIO
+    ? (own.includes(sceneName) || i.sourceName === STUDIO) && t.boundsType !== "OBS_BOUNDS_NONE" && near(t.boundsWidth, was.boundsWidth) && near(t.boundsHeight, was.boundsHeight) : false);
+  for (const { sceneName, i } of [...items, mark])      // the one it is measured by comes last, so an interrupted change starts again
+    await obs.call("SetSceneItemTransform", { sceneName, sceneItemId: i.sceneItemId, sceneItemTransform: { boundsWidth: S.MW, boundsHeight: S.MH } });
+}
+/* OBS sends no message about a new canvas size, so Obimo asks now and then. */
+async function stCheckCanvas() {
+  const obs = S.obs;
+  if (!stReady || !obs || !S.connected) return;
+  const v = await obs.call("GetVideoSettings");
+  if (obs !== S.obs || !v.baseWidth || (v.baseWidth === S.MW && v.baseHeight === S.MH)) return;
+  S.MW = v.baseWidth; S.MH = v.baseHeight;
+  $("stStage").style.aspectRatio = S.MW + "/" + S.MH;
+  await stFitCanvas();
+  stRender(); await stPush();
+}
+async function stPlace(scene, source, boundsType, enabled = true) {
+  const items = (await S.obs.call("GetSceneItemList", { sceneName: scene })).sceneItems || [];
+  const it = items.find((i) => i.sourceName === source);
+  const id = it ? it.sceneItemId : (await S.obs.call("CreateSceneItem", { sceneName: scene, sourceName: source, sceneItemEnabled: enabled })).sceneItemId;
+  await stFill(scene, id, boundsType);
+  if(it&&it.sceneItemEnabled!==enabled)await S.obs.call("SetSceneItemEnabled",{sceneName:scene,sceneItemId:id,sceneItemEnabled:enabled});
+}
+/* another camera or screen, after the setup. Only the Studio's own helper scenes change: the new
+   source goes in first, then the old one comes out of the helper (the source itself stays in OBS). */
+async function stSwap(isCam, name) {
+  const known = (isCam ? S.cams : S.screens).map((i) => i.inputName);
+  for (const [scene, bounds] of isCam ? [[ST_CAM, "OBS_BOUNDS_SCALE_OUTER"]] : [[ST_SCR, "OBS_BOUNDS_SCALE_INNER"], [ST_AMB, "OBS_BOUNDS_SCALE_OUTER"]]) {
+    await stPlace(scene, name, bounds);
+    const items = (await S.obs.call("GetSceneItemList", { sceneName: scene })).sceneItems || [];
+    for (const i of items) if (i.sceneItemEnabled !== false && i.sourceName !== name && known.includes(i.sourceName)) await S.obs.call("RemoveSceneItem", { sceneName: scene, sceneItemId: i.sceneItemId });
+  }
+  if (isCam) window.refreshCameraCrop?.();
+  else {lastPointerPolicy=null;await stReadMonitor();await window.refreshDisplays?.();}
+  await stPush();
+}
+
+/* builds the Studio's scenes once. Only adds; never changes an existing scene. */
+async function stSetup() {
+  const obs = S.obs, call = (t, d) => obs.call(t, d), W = S.MW, H = S.MH;
+  const [allInputs, allScenes] = await Promise.all([call("GetInputList"),call("GetSceneList")]);
+  const inputs = allInputs.inputs || [];
+  const screen = S.screen, cam = S.cam;
+  if (!cam) throw new Error("Choose your camera first.");
+  if (!screen) throw new Error("Choose your screen first.");
+  const scenes = (allScenes.scenes || []).map((s) => s.sceneName);
+  const mkScene = async (n) => { if (!scenes.includes(n)) { await call("CreateScene", { sceneName: n }); scenes.push(n); } };
+  const fill = stFill, place = stPlace;
+  const input = async (scene, name, kind, settings, boundsType, enabled) => {
+    if (!inputs.some((i) => i.inputName === name)) {
+      const r = await call("CreateInput", { sceneName: scene, inputName: name, inputKind: kind, inputSettings: settings, sceneItemEnabled: enabled });
+      inputs.push({ inputName: name });
+      await fill(scene, r.sceneItemId, boundsType);
+    } else await place(scene, name, boundsType, enabled);
+  };
+  for (const h of [ST_SCR, ST_CAM, ST_AMB]) await mkScene(h);
+  await place(ST_SCR, screen, "OBS_BOUNDS_SCALE_INNER");
+  await place(ST_AMB, screen, "OBS_BOUNDS_SCALE_OUTER");
+  await place(ST_CAM, cam, "OBS_BOUNDS_SCALE_OUTER");
+  await mkScene(STUDIO);
+  // bottom to top: colour, picture, video, ambient, screen, camera
+  await input(STUDIO, ST_BG.color, "color_source_v3", { color: hexToObs("#0B0B0C"), width: W, height: H }, "OBS_BOUNDS_STRETCH", true);
+  await input(STUDIO, ST_BG.image, "image_source", { file: "" }, "OBS_BOUNDS_SCALE_OUTER", false);
+  await input(STUDIO, ST_BG.video, "ffmpeg_source", { is_local_file: true, local_file: "", looping: true, close_when_inactive: true, hw_decode: true }, "OBS_BOUNDS_SCALE_OUTER", false);
+  try { await call("SetInputMute", { inputName: ST_BG.video, inputMuted: true }); } catch {}
+  for (const h of [ST_AMB, ST_SCR, ST_CAM]) await place(STUDIO, h, "OBS_BOUNDS_STRETCH", h !== ST_AMB);
+  for (const h of [ST_SCR, ST_CAM, ST_AMB]) {
+    try { await call("GetSourceFilter", { sourceName: h, filterName: ST_FILTER }); }
+    catch (err) { if(!err.code) throw err; await call("CreateSourceFilter", { sourceName: h, filterName: ST_FILTER, filterKind: ST_KIND, filterSettings: { mode: h === ST_AMB ? "ambient" : "frame", anim: false } }); }
+  }
+  stReady = true; stZ = null; S.obs.sent = null;
+  await stApplyBg(); await stApplyClean(); await stPush();
+}
+
+/* ---------- Studio in the scene you are on (e.g. "Screen + Cam") ----------
+   Adds the "Studio: Layout" helper as one full-size item on top of the scene and hides
+   the scene's own picture items (never audio). Off restores exactly the items it hid. */
+const stHereOk = () => S.connected && !!S.scene && !S.scene.startsWith("Studio: ");
+const stScn = () => (S.sceneUuid ? { sceneUuid: S.sceneUuid } : { sceneName: S.scene });
+const stHideKey = () => "studioHidden." + (S.sceneUuid || S.scene);
+async function stHereRead() {
+  if (!stHereOk()) return null;
+  const items = (await S.obs.call("GetSceneItemList", stScn())).sceneItems || [];
+  const it = items.find((i) => i.sourceName === STUDIO);
+  return { items, it, on: !!(it && it.sceneItemEnabled) };
+}
+async function stHereSync() {
+  const obs=S.obs, rev=S.hereRead=(S.hereRead||0)+1;
+  const ok = stHereOk() && stReady;
+  $("stSceneName").textContent = ok ? S.scene : "this scene";
+  const r = ok ? await stHereRead().catch(() => null) : null;
+  if(obs!==S.obs || rev!==S.hereRead) return;
+  $("stHere").classList.toggle("on", !!(r && r.on)); $("stHere").disabled = !ok;
+  // not a scene Studio can go in: say why, and give one click back to a real scene
+  const away = S.connected && stReady && !ok;
+  $("stWhere").hidden = !away; $("stHere").closest(".line").hidden = away;
+  window.updateCaptureState?.(!!r?.on);
+  if (r?.on) stUncover(r).catch((e) => toast(e.message, true));
+  if (!away) return;
+  const list = ((await S.obs.call("GetSceneList").catch(() => ({}))).scenes || []).map((x) => x.sceneName).reverse()
+    .filter((n) => !n.startsWith("Studio: "));
+  if(obs!==S.obs || rev!==S.hereRead) return;
+  $("stWhereMsg").innerHTML = `<b>${esc(S.scene || "This")}</b> is the Studio's own working scene, so Studio can't be switched on or off here. Go back to your scene:`;
+  $("stGo").innerHTML = list.map((n) => `<button class="btn sm" data-scene="${esc(n)}">${esc(n)}</button>`).join("");
+}
+/* The scene's own items that Studio switched off. Numeric ids can be reused after deletion, so the source is remembered too. */
+const stIdentity = (i) => i.sourceUuid || i.sourceName;
+async function stHide(items, obs, sc, key) {
+  const hidden = load(key, []).filter((entry) => entry?.id != null);
+  if (items.length) save(key, [...hidden.filter((entry) => !items.some((i) => i.sceneItemId === entry.id)), ...items.map((i) => ({ id: i.sceneItemId, source: stIdentity(i) }))]);
+  for (const i of items) await obs.call("SetSceneItemEnabled", { ...sc, sceneItemId: i.sceneItemId, sceneItemEnabled: false });
+}
+/* how much of the canvas an item covers, 0 to 1 */
+function stCovers({ sceneItemTransform: t }) {
+  if (!(t?.width > 0 && t.height > 0)) return 0;
+  const a = t.alignment ?? 5, x = t.positionX - (a & 1 ? 0 : a & 2 ? t.width : t.width / 2), y = t.positionY - (a & 4 ? 0 : a & 8 ? t.height : t.height / 2);
+  const w = Math.min(S.MW, x + t.width) - Math.max(0, x), h = Math.min(S.MH, y + t.height) - Math.max(0, y);
+  return w > 0 && h > 0 ? w * h / (S.MW * S.MH) : 0;
+}
+/* A camera or a screen added with OBS's own + lands on top of Studio and hides it. That copy is switched off, and used inside
+   Studio when Studio has no picture of its own there. Logos, text and small pictures on top stay. */
+async function stUncover(r) {
+  const obs = S.obs, sc = stScn(), key = stHideKey(), added = S.added || new Set(), kinds = [[true, CAMERA_KIND, ST_CAM], [false, SCREEN_KIND, ST_SCR]];
+  S.added = new Set();
+  const picture = (i) => i.sceneItemEnabled && kinds.some(([, kind]) => kind.test(i.inputKind || "")), over = [];
+  for (const i of r.items.slice(r.items.indexOf(r.it) + 1)) {
+    if (picture(i) ? added.has(i.sceneItemId) || stCovers(i) > .8 : false) over.push(i);
+    else if (i.sceneItemEnabled && (i.isGroup || i.sourceType === "OBS_SOURCE_TYPE_SCENE") && stCovers(i) > .8) {      // a group or a whole scene with such a picture in it
+      const { sceneItems } = await obs.call(i.isGroup ? "GetGroupSceneItemList" : "GetSceneItemList", { sceneName: i.sourceName });
+      if (sceneItems.some((x) => picture(x) && stCovers(x) > .8)) over.push(i);
+    }
+  }
+  if (!over.length || obs !== S.obs || key !== stHideKey()) return;
+  await stHide(over, obs, sc, key);
+  let used = "";
+  for (const [isCam, kind, helper] of kinds) {
+    const extra = over.filter((i) => kind.test(i.inputKind || "")).pop();
+    if (!extra) continue;
+    const { sceneItems } = await obs.call("GetSceneItemList", { sceneName: helper });
+    if (obs !== S.obs) return;
+    if (sceneItems.some((i) => i.sceneItemEnabled !== false && i.sceneItemTransform?.sourceWidth !== 0)) continue;
+    await loadSources(); await pickSource(isCam, extra.sourceName); await loadSources();
+    used = extra.sourceName;
+  }
+  toast(used ? "Obimo uses “" + used + "” now" : "“" + over[over.length - 1].sourceName + "” covered Obimo, so it is hidden");
+}
+async function stSetHere(on) {
+  const obs = S.obs, sc = stScn(), hideKey = stHideKey(), scene = S.scene;
+  if (!stReady || !obs || !S.connected) throw new Error("Studio is offline.");
+  const r = await stHereRead();
+  if(obs !== S.obs || hideKey !== stHideKey()) throw new Error("The active scene changed. Try again.");
+  if (!r) throw new Error("Go to one of your own scenes first.");
+
+  if (on) {
+    let id = r.it ? r.it.sceneItemId : null;
+    if (id == null) {
+      id = (await obs.call("CreateSceneItem", { ...sc, sourceName: STUDIO, sceneItemEnabled: true })).sceneItemId;
+      await obs.call("SetSceneItemTransform", { ...sc, sceneItemId: id, sceneItemTransform: { positionX: 0, positionY: 0, rotation: 0, alignment: 5,
+        boundsType: "OBS_BOUNDS_STRETCH", boundsAlignment: 0, boundsWidth: S.MW, boundsHeight: S.MH, cropLeft: 0, cropRight: 0, cropTop: 0, cropBottom: 0 } });
+    } else await obs.call("SetSceneItemEnabled", { ...sc, sceneItemId: id, sceneItemEnabled: true });
+    const count = r.items.length + (r.it ? 0 : 1);
+    await obs.call("SetSceneItemIndex", { ...sc, sceneItemId: id, sceneItemIndex: count - 1 });
+    const hide = r.items.filter((i) => i.sourceName !== STUDIO && i.sceneItemEnabled && !AUDIO_KIND.test(i.inputKind || ""));
+    await stHide(hide, obs, sc, hideKey);
+    toast("Studio is on in " + scene);
+  } else {
+    let skipped=false;
+    for (const entry of load(hideKey, [])) {
+      const item=r.items.find(i=>i.sceneItemId===entry?.id);
+      if(!item||item.sourceName===STUDIO||stIdentity(item)!==entry.source){
+        skipped=true;
+        continue;
+      }
+      if(!item.sceneItemEnabled)await obs.call("SetSceneItemEnabled", { ...sc, sceneItemId:item.sceneItemId, sceneItemEnabled:true });
+    }
+    if (r.it) await obs.call("SetSceneItemEnabled", { ...sc, sceneItemId: r.it.sceneItemId, sceneItemEnabled: false });
+    save(hideKey, []);
+    toast(skipped?"Review Sources. Unverified items were left unchanged.":scene + " is back to normal");
+  }
+}
+
+/* the captured screen size, so the cursor position maps onto the picture (main monitor at 0,0) */
+async function stReadMonitor() {
+  try {
+    const it = ((await S.obs.call("GetSceneItemList", { sceneName: ST_SCR })).sceneItems || [])[0];
+    if (!it) return;
+    const t = (await S.obs.call("GetSceneItemTransform", { sceneName: ST_SCR, sceneItemId: it.sceneItemId })).sceneItemTransform;
+    if (t.sourceWidth > 0) ST.mon = { x: (ST.mon || {}).x || 0, y: (ST.mon || {}).y || 0, w: t.sourceWidth, h: t.sourceHeight };
+  } catch {}
+}
+
+/* A filter can have another name, from an older version or because someone renamed it. What it is decides, not its name. */
+async function stFilterNames(obs) {
+  const name = (sourceName, kind, usual) => obs.call("GetSourceFilterList", { sourceName }).then(
+    (r) => (r.filters || []).find((f) => f.filterKind === kind)?.filterName || usual, (err) => { if(!err.code) throw err; return usual; });
+  const [frame, clean] = await Promise.all([name(ST_SCR, ST_KIND, "Obimo"), name(ST_CAM, CLEAN_KIND, "Obimo Clean")]);
+  if(obs!==S.obs) return;
+  ST_FILTER = frame; CLEAN_NAME = clean;
+}
+async function stLoad(kinds) {
+  const obs = S.obs;
+  if (!obs || !S.connected) return;
+  if (!kinds) kinds = (await obs.call("GetSourceFilterKindList")).sourceFilterKinds || [];
+  const ok = kinds.includes(ST_KIND);
+  let ready = false;
+  if (ok) {
+    await stFilterNames(obs);
+    if(obs!==S.obs) return;
+    try {
+      const [result] = await Promise.all([
+        obs.call("GetSceneList"),
+        obs.call("GetSourceFilter", { sourceName: ST_SCR, filterName: ST_FILTER }),
+        obs.call("GetSourceFilter", { sourceName: ST_CAM, filterName: ST_FILTER })
+      ]);
+      ready = (result.scenes || []).some(scene=>scene.sceneName === STUDIO);
+    } catch(e) { if(!e.code) throw e; }
+  }
+  if(obs!==S.obs) return;
+  stReady = ready;
+  if(ready) { await stReadMonitor(); await stFitCanvas().catch(() => {}); }
+  await loadSources();
+  if(obs!==S.obs) return;
+  $("stMissing").hidden = ok; $("stBody").hidden = !ready;
+  showSources(ok && !ready);
+  stRender();
+  await stHereSync();
+  if (ready && obs===S.obs) { stZ = null; stStageShot(100); }
+}
+
+let stShotT = [];
+
+
+function stSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach((b) => b.classList.toggle("on", b.dataset.v === String(v))); }
+function stVal(id, v, txt) { $(id).value = v; $(id + "V").textContent = txt ?? v; paintRange($(id)); }
+const fileUrl = (p) => !isAbs(String(p)) ? encodeURI(p).replace(/'/g, "%27") : "file:///" + encodeURI(String(p).replace(/\\/g, "/")).replace(/#/g, "%23").replace(/'/g, "%27");
+
+/* a small drawing of a layout, made from the same numbers OBS gets */
+function stThumb(preset, preserveFrame=false) {
+  const W = 160, H = 90, g = stGeom({ ...ST, ...preset, adj: preserveFrame ? preset.adj : { scr: ADJ0, cam: ADJ0 } }, W, H);
+  const shape = (r, fill) => {
+    if (!r) return "";
+    if (Math.abs(r.p || 0) > 0.001) {     // tilted: the quad OBS draws
+      const hl = r.p < 0 ? r.h * (1 + r.p) : r.h, hr = r.p > 0 ? r.h * (1 - r.p) : r.h, cy = r.y + r.h / 2;
+      const pts = [[r.x, cy - hl / 2], [r.x + r.q, cy - hr / 2], [r.x + r.q, cy + hr / 2], [r.x, cy + hl / 2]];
+      return `<polygon points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="${fill}" stroke="${fill}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    }
+    const rx = Math.min(Math.max(0,r.r), r.w / 2, r.h / 2);
+    return `<rect x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${r.w.toFixed(1)}" height="${r.h.toFixed(1)}" rx="${rx.toFixed(1)}" fill="${fill}"/>`;
+  };
+  const s = shape(g.scr, "#6b6b70"), c = shape(g.cam, "#e8e8e8");
+  return `<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#232327"/>${g.camTop ? s + c : c + s}</svg>`;
+}
+/* the corner curve itself, drawn big, so the styles can be compared */
+function stCornerSvg(kind) {
+  const n = { custom:ST.curve, square: 0, compact: 2, round: 2, smooth: 5, squircle: 4 }[kind], R = kind === "squircle" ? 30 : kind === "smooth" ? 26 : kind === "compact" ? 12 : 16;
+  if (!n) return `<svg viewBox="0 0 34 34"><path d="M3 31V3h28" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>`;
+  let d = `M3 31V${3 + R}`;
+  for (let i = 0; i <= 24; i++) {          // superellipse arc from the left edge to the top edge
+    const t = (i / 24) * Math.PI / 2, c = Math.cos(t), s = Math.sin(t);
+    const x = 3 + R - R * Math.pow(c, 2 / n), y = 3 + R - R * Math.pow(s, 2 / n);
+    d += `L${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  return `<svg viewBox="0 0 34 34"><path d="${d}H31" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+}
+
+/* a row of looks, each with a small picture of the camera (drawn by studio-camera.js) */
+function paintFaceList(id, names, chosen) {
+  const list = $(id);
+  if (!list.children.length) list.innerHTML = names.map((n) => `<button class="stile" data-v="${esc(n)}"><canvas width="96" height="60" aria-hidden="true"></canvas><span>${esc(n)}</span></button>`).join("");
+  for (const b of list.children) b.classList.toggle("on", b.dataset.v === chosen);
+}
+function paintMarkup(id,html){const el=$(id);if(el._html!==html){el.innerHTML=html;el._html=html}}
+function stRender() {
+  const kind = stKind(ST.layout);
+  if (!ST_PAGES.includes(ST.tab)) stOpenPage(ST.tab);
+  // layout
+  const vars = ST_VARS[kind] || [];
+  $("stVarRow").hidden = vars.length < 2; $("stVarLabel").textContent = kind === "bubble" ? "Screen" : "Style";
+  paintMarkup("stVar",vars.map(([v, n]) => `<button data-v="${v}" class="${ST.layout === v ? "on" : ""}">${n}</button>`).join(""));
+  $("stSideRow").hidden = !ST_SIDED.includes(ST.layout); stSeg("stSide", ST.side);
+  $("stBubbleRow").hidden = false;
+  paintMarkup("stPos",ANCHORS.map((a, i) => `<button data-i="${i}" title="${ANCH_NAMES[a[0] + "," + a[1]]}" class="${ST.pos[0] === a[0] && ST.pos[1] === a[1] ? "on" : ""}"></button>`).join(""));
+  stSeg("stSize", ST_FULL[ST.layout] ? "" : stSizeOf()); stSeg("stMotion", ST.motion);
+  // the frame picked on the canvas
+  const g = stGeom(ST, 160, 90);
+  if (!g[ST.adjWho]) ST.adjWho = g.scr ? "scr" : "cam";
+  document.querySelectorAll("#stAdjWho button").forEach((b) => { b.hidden = !g[b.dataset.v]; b.classList.toggle("on", b.dataset.v === ST.adjWho); });
+  const a = ST.adj[ST.adjWho], who = ST.adjWho === "cam" ? "Camera" : "Screen", sg = (v) => (v > 0 ? "+" : "") + v;
+  stVal("stAdjSize", a.size, a.size + "%"); stVal("stAdjTilt", a.tilt, sg(a.tilt));
+  stVal("stScale", ST.scale, ST.scale + "%");
+  // corners
+  paintMarkup("stCorners",ST_CORNERS.map(([v, n, tip]) => `<button class="stile ${ST.corners === v ? "on" : ""}" data-v="${v}" title="${esc(tip)}">${stCornerSvg(v)}${n}</button>`).join(""));
+  $("stRadiusRow").hidden = ["square", "squircle"].includes(ST.corners);
+  stVal("stRadius",ST.radius,Number(ST.radius.toFixed(1))+" px");
+  $("stCornerInfo").textContent = ST_CORNERS.find(c => c[0] === ST.corners)?.[2] || "";
+  $("stEachRow").hidden = ST.corners === "square"; $("stEach").classList.toggle("on", !!ST.cornerEach);
+  $("stFour").hidden = !ST.cornerEach || ST.corners === "square";
+  ST.cornerK.forEach((v, i) => stVal("stK" + i, v, v + "%"));
+  $("stAdjRadL").textContent = who + " radius"; stVal("stAdjRad", a.radius, a.radius ? Number(a.radius.toFixed(1)) + " px" : "Linked");
+  stVal("stFeather", ST.feather, ST.feather + "%");
+  // style and border
+  const sty = stStyleOf();
+  paintMarkup("stStyles",ST_STYLES.map(([v, n, p], i) => `<button data-v="${v}" class="${sty && sty[0] === v ? "on" : ""}" ${ST_ALL.styles || i < ST_FEW.styles || (sty && sty[0] === v) ? "" : "hidden"}><i style="${stStyleCss(p)}"></i>${n}</button>`).join(""));
+  $("stStyleName").textContent = stStyleNow() ? "" : sty ? "· changed by you" : "· your own";
+  paintMarkup("stBorders",ST_BORDERS.map(([v, n]) => `<button class="stile ${ST.border === v ? "on" : ""}" data-v="${v}"><span class="sw" style="${stBorderSw(v)}"></span>${n}</button>`).join(""));
+  const bt = ST.border;
+  $("stBPosRow").hidden = !["transparent", "snake", "glass"].includes(bt); stSeg("stBPos", ST.bPos[bt] || "outside");
+  $("stSolidDirRow").hidden = bt !== "solid"; stSeg("stSolidDir", ST.solidDir);
+  $("stBorderWRow").hidden = !["transparent", "solid"].includes(bt); stVal("stBorderW",ST.borderW,bt==="transparent"?Number(rimPx(ST.borderW).toFixed(1))+" px":ST.borderW+"%");
+  $("stSolid").hidden = bt !== "solid"; stVal("stSolidK", ST.solidK, ST.solidK + "%"); $("stBorderColor").value = ST.borderColor;
+  $("stRim").hidden = bt !== "transparent"; $("stRimColor").value = ST.rimColor; stVal("stRimA", ST.rimA, ST.rimA + "%");
+  $("stSnake").hidden = bt !== "snake"; $("stSnakeColor").value = ST.snake.color;
+  stVal("stSnakeThick", ST.snake.thick); stVal("stSnakeGlow", ST.snake.glow, ST.snake.glow + "%"); stVal("stSnakeBase", ST.snakeBase, ST.snakeBase + "%");
+  stVal("stSnakePulse", ST.snake.pulse, ST.snake.pulse + "%"); stVal("stSnakeLap", ST.snake.lap, ST.snake.lap + "s");
+  $("stGlassRow").hidden = bt !== "glass";
+  stVal("stFrost", ST.frost, ST.frost + "%"); stVal("stGlassWk", ST.glassWk, ST.glassWk + "%"); stVal("stGlass", ST.glass, ST.glass + "%");
+  stVal("stGlassShine", ST.glassShine, ST.glassShine + "%"); $("stGlassColor").value = ST.glassColor;
+  stSeg("stStyleOn", ST.styleOn);
+  // shadow
+  $("stShadowMore").hidden = ST.shadow === "none";
+  stVal("stShadowK", ST.shadowK, ST.shadowK + "%"); stVal("stShadowS", ST.shadowS, ST.shadowS + "%"); stVal("stShadowD", ST.shadowD, ST.shadowD + "%");
+  $("stShadowColor").value = ST.shadowColor;
+  // background
+  const b = ST.bg; stSeg("stBgType", b.type);
+  // The list can hold more than a hundred pictures: only build it again when it really changes.
+  const bgKey = [b.type, b.file, b.type === "color" && b.color, ST_ALL.bg].join("|");
+  if (bgKey !== $("stBgTiles")._key) {
+    let tiles = "";
+    const tile = ({file, thumb, name}) => `<button data-file="${esc(file)}" title="${esc(name)}" class="${b.file === file ? "on" : ""}" style="background-image:url('${esc(fileUrl(thumb || file))}')"></button>`;
+    if (b.type === "gradient") tiles = ST_LIB.gradients.map(tile).join("") || `<span class="sub-h">No gradients found</span>`;
+    if (b.type === "image") for (const grp of [...new Set(ST_LIB.images.map((i) => i.group))])
+      tiles += `<span class="sub-h">${esc(grp)}</span>` + ST_LIB.images.filter((i) => i.group === grp).map(tile).join("");
+    if (b.type === "video") tiles = ST_LIB.videos.map(tile).join("");
+    if (b.type === "color") tiles = ST_SOLIDS.map(([n, hex]) => `<button data-color="${hex}" title="${n}" class="${b.color.toUpperCase() === hex ? "on" : ""}" style="background:${hex}"></button>`).join("");
+    paintMarkup("stBgTiles", tiles); $("stBgTiles")._key = bgKey;
+  }
+  $("stBgTiles").hidden = b.type === "ambient";
+  $("stBgOwn").hidden = !(b.type === "image" || b.type === "video" || b.type === "gradient");
+  $("stBgColorRow").hidden = b.type !== "color"; $("stBgColor").value = b.color;
+  $("stAmbRow").hidden = b.type !== "ambient"; stVal("stAmbDim", ST.ambDim, ST.ambDim + "%");
+  // camera
+  paintFaceList("stClean", [...CLEAN_PRESETS].sort((a, b) => (b.name === "Off") - (a.name === "Off")).map((p) => p.name).concat("Custom"), ST.clean);
+  paintFaceList("stLooks", ST_LOOKS.map(([n]) => n), ST.look);
+  for (const k of CLEAN_KEYS) stVal("stC_" + k, ST.cleanV[k] || 0);
+  stVal("stZoom", ST.zoom, (ST.zoom / 100).toFixed(2) + "×"); $("stMirror").classList.toggle("on", !!ST.mirror);
+  for(const k of ["curve","panX","panY","trail"])stVal(k,ST[k],k==="curve"?ST[k].toFixed(1):ST[k]+"%");
+  $("curveRow").hidden=ST.corners!=="custom";$("trailRow").hidden=!ST.pointer;stSeg("pointer",String(ST.pointer));
+  $("cursorMaster").classList.toggle("on",!!ST.cursorOn);
+  $("cursorMaster").setAttribute("aria-checked",String(!!ST.cursorOn));
+  $("pointer").parentElement.hidden=!ST.cursorOn;
+  $("cursorHint").textContent=S.screens.some(i=>i.inputName===S.screen&&i.inputKind==="window_capture")?"Window capture uses the system pointer. Switch to Display for custom effects.":!ST.cursorOn?"Mouse, rings and follow are off.":!ST.ringSize?"Effects at zero. The system cursor remains visible.":ST.pointer===4?"The center of the icon follows your pointer.":"This is shared by every scene that shows your screen.";
+  const thumb=$("cursorThumb");thumb.hidden=!ST.customIcon;
+  if(ST.customIcon&&thumb.getAttribute("src")!=="data:image/png;base64,"+ST.customIcon)thumb.src="data:image/png;base64,"+ST.customIcon;
+  if(!ST.customIcon)thumb.removeAttribute("src");
+  stSeg("stFollow", ST.follow);
+  $("stFZoomRow").hidden = $("stFSpeedRow").hidden = ST.follow === "off"; $("stFHoldRow").hidden = ST.follow !== "clicks";
+  stVal("stFZoom", ST.fzoom, (ST.fzoom / 100).toFixed(2) + "×"); stVal("stFHold", ST.fhold, ST.fhold + "s"); stVal("stFSpeed", ST.fspeed, ST.fspeed + "%");
+  $("stRings").classList.toggle("on", !!ST.rings); $("stRingMore").hidden = !ST.rings && !ST.pointer;
+  $("stRingColor").value = ST.ringColor; stVal("stRingSize", ST.ringSize, ST.ringSize + "%");
+  stDrawStage(); window.paintStudio?.();
+}
+
+/* the canvas: OBS's real picture of the Studio, with outlines you can drag.
+   The picture is a still, taken after each change settles, so it costs nothing while recording */
+function stagePath(r){
+    // stGeom already applied stCorner, frame overrides, and camera shape.
+    const coords=[];
+    for(let i=0;i<4;i++){
+      const radius=Math.min(r.w/2,r.h/2,Math.max(0,r.r)*(ST.cornerEach&&!r.circle?ST.cornerK[i]/100:1));
+      const arc=n=>Math.sign(n)*Math.pow(Math.abs(n)<1e-10?0:Math.abs(n),1/r.c)*radius;
+      const steps=radius?18:1;
+      for(let j=0;j<=steps;j++){
+        const angle=(2+i+j/steps)*Math.PI/2;
+        const u=((i===0||i===3?radius:r.w-radius)+arc(Math.cos(angle)))/r.w;
+        const v=(i<2?radius:r.h-radius)+arc(Math.sin(angle));
+        const h=1-Math.abs(r.p)*(r.p>0?u:1-u);
+        coords.push((r.x+u*r.q).toFixed(3)+","+(r.y+r.h*.5+(v-r.h*.5)*h).toFixed(3));
+      }
+    }
+    return "M"+coords.join("L")+"Z";
+}
+function stDrawStage() {
+  const el = $("stStageSvg"); if (!el) return;
+  const W = 160, H = 90, g = stGeom(ST, W, H), img = $("stStage").classList.contains("img");
+  const shape = (r, who) => {
+    if (!r || !r.show) return "";
+    const sel = who === ST.adjWho;
+    const fill = img ? "transparent" : who === "cam" ? "#e8e8e8" : "#6b6b70";
+    const st = `fill="${fill}" data-who="${who}" stroke="${sel ? "var(--blue)" : "none"}" stroke-width="${sel ? 1.2 : 0.6}" vector-effect="non-scaling-stroke"`;
+    return `<path d="${stagePath(r)}" ${st}/>`;
+  };
+  const s = shape(g.scr, "scr"), c = shape(g.cam, "cam"), r = g[ST.adjWho];
+  // handles on the selected frame's corners (drawn as divs so they stay round on any stage size)
+  $("stStage").querySelectorAll(".st-hd").forEach((h) => h.remove());
+  if (r && r.show) for (const [k, hx, hy] of [["tl", 0, 0], ["tr", 1, 0], ["br", 1, 1], ["bl", 0, 1]]) {
+    const d = document.createElement("div"); d.className = "st-hd"; d.dataset.h = k;
+    d.style.left = ((r.x + hx * r.q) / W * 100) + "%"; d.style.top = ((r.y + hy * r.h) / H * 100) + "%";
+    $("stStage").appendChild(d);
+  }
+  el.innerHTML = (img ? "" : `<rect width="160" height="90" fill="#232327"/>`) + `<path d="M80 0V90M0 45H160" stroke="#ffffff18" stroke-width=".4" vector-effect="non-scaling-stroke"/>` + (g.camTop ? s + c : c + s);
+  if(!img&&!S.connected)mockStage(el,g);else{el.style.background="";el.parentElement.querySelector("video.ec-stage-video")?.remove()}
+}
+let stImgT = 0, shotRevision = 0;
+function stStageShot(delay,settle=true) {
+  clearTimeout(stImgT);
+  const obs = S.obs, revision = ++shotRevision;
+  const current = () => obs && S.obs === obs && S.connected && stReady && revision === shotRevision && !document.hidden;
+  if(!current()) return;
+  stImgT = setTimeout(async () => {
+    if(!current()) return;
+    if(obs.takingShot) { stStageShot(150,settle); return; }
+    obs.takingShot = true;
+    try {
+      // Fast feedback during a drag, then a sharper still at the dock's physical size.
+      const pixels = Math.ceil($("stStage").clientWidth * (window.devicePixelRatio || 1) * 1.5);
+      const imageWidth = Math.min(S.MW, settle ? 800 : Math.min(1920, Math.max(960, pixels)));
+      const r = await obs.call("GetSourceScreenshot", { sourceName: STUDIO, imageFormat: "jpg", imageWidth, imageCompressionQuality: settle ? 82 : 94 });
+      if(!current() || !r.imageData) return;
+      $("stStageImg").src = r.imageData;
+      $("stStage").classList.add("img"); stDrawStage();
+    } catch (e) {
+      if(current()){ $("stStage").classList.remove("img"); stDrawStage(); }
+    } finally {
+      obs.takingShot = false;
+      // One trailing still catches the final spring position and asynchronously loaded images.
+      if(settle&&current())stStageShot(ST.motion==="gentle"?850:600,false);
+    }
+  }, delay ?? (ST.motion === "gentle" ? 1100 : ST.motion === "off" ? 110 : 530));
+}
+document.addEventListener("visibilitychange",()=>{if (!document.hidden) stStageShot(120);});
+window.addEventListener("focus",()=>stStageShot(100,false));
+function stShotBurst() { stStageShot(); }
+function stReset(tabs) {
+  if(tabs.includes("layout")){switchLayout("bubble");ST.positions={};ST.scale=ST_DEF.scale;ST.camShape.bubble={s:"circle",r:"1:1"};ST.adj={cam:{...ADJ0},scr:{...ADJ0}};ST.adjWho="cam";}
+  for (const t of tabs) for (const k of ST_RESET[t] || []) ST[k] = JSON.parse(JSON.stringify(ST_DEF[k]));
+  if (tabs.includes("corners")) { ST.adj.cam.radius=0; ST.adj.scr.radius=0; }
+  if (tabs.includes("bg")) { applyVisibleBg().catch((e) => toast(e.message, true)); }
+  if (tabs.includes("color")) { ST.cleanV = cleanZero(); stApplyClean().catch((e) => toast(e.message, true)); }
+  stRender(); stPush();
+}
+
+function stBorderSw(v) {
+  const base = "background:linear-gradient(135deg,#8a8a8a,#4a4a4a);";
+  return base + ({
+    none: "", transparent: "box-shadow:0 0 0 3px rgba(255,255,255,.35)",
+    solid: "box-shadow:0 0 0 1.5px #000,5px 5px 0 0 #000",
+    snake: "box-shadow:0 0 0 2px #6989ff,0 0 8px #6989ff", glass: "box-shadow:0 0 0 1px rgba(255,255,255,.7),0 0 0 5px rgba(255,255,255,.22),-2px -2px 0 4px rgba(255,255,255,.18)",
+  }[v] || "");
+}
+
+// A side belongs to a layout family. The Split variants share orientation,
+// while a Presenter or Perspective flip cannot change the next Split.
+function layoutSide(kind){
+ return kind===stKind(ST.layout)?ST.side:(ST.sides?.[kind]||ST_DEF.side);
+}
+function switchLayout(next){
+ const kind=stKind(next),previous=stKind(ST.layout);
+ if(next!==ST.layout){
+   if(ST_SIDED.includes(ST.layout))ST.sides[previous]=ST.side;
+   ST.side=layoutSide(kind);
+   ST.positions[ST.layout]=ST.adj;
+   ST.adj=ST.positions[next]||{cam:{...ADJ0},scr:{...ADJ0}};
+   ST.layout=next;
+   ST.adjWho=kind==="screen"?"scr":"cam";
+ }
+ // A deliberate preset selection snaps both cards back to the template.
+ // Saved looks and undo restore snapshots directly, including custom moves.
+ const only={cam:"camera",screen:"screen"}[kind];
+ if(only&&ST.styleOn!=="both")stStyleFor(only);     // edit the one you see
+ if(kind==="split"||kind==="news"){
+   for(const frame of [ST.adj.cam,ST.adj.scr]){frame.x=frame.y=0;frame.at=null}
+   ST.adjWho="cam";
+ }
+}
+/* where a frame would stand at size 100, before anyone moved it */
+const stNatural = (who) => stGeom({ ...ST, adj: { ...ST.adj, [who]: { ...ST.adj[who], x: 0, y: 0, size: 100, at: null, free: true } } }, 160, 90)[who];
+function stConstrain(who) {
+  const a = ST.adj[who], actual = stGeom(ST, 160, 90)[who]; if (!actual) return;
+  const start = stNatural(who);
+  a.size = Math.min(a.size, Math.floor(100 * Math.min(160 / start.q, 90 / start.h) + .0001));
+  if (stPin(ST, who)) return;                    // held in its place: only the size changes
+  const offset = (v, other, total) => Math.round((v - other) * 1000 / total) / 10;
+  a.x = offset(actual.x + actual.q / 2, start.x + start.q / 2, 160);
+  a.y = offset(actual.y + actual.h / 2, start.y + start.h / 2, 90);
+}
+/* lets go of its place, without moving it, so it can be moved by hand */
+function stLoosen(who) {
+  const a = ST.adj[who], actual = stGeom(ST, 160, 90)[who]; if (!actual || !stPin(ST, who)) return;
+  const start = stNatural(who);
+  a.at = null;
+  a.x = (actual.x + actual.q / 2 - start.x - start.q / 2) * 100 / 160;
+  a.y = (actual.y + actual.h / 2 - start.y - start.h / 2) * 100 / 90;
+}
+function wireStudio() {
+  const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
+  const segPick = (id, fn) => on(id, "click", (e) => { const b = e.target.closest("button[data-v]"); if (b) { fn(b.dataset.v); stRender(); } });
+  const slide = (id, fn, after = stQueue) => on(id, "input", (e) => { fn(+e.target.value); stRender(); after(); });
+  const colour = (id, fn, after = stQueue) => on(id, "input", (e) => { fn(e.target.value.toUpperCase()); stRender(); after(); });
+  on("stSetup", "click", async () => {
+    const b = $("stSetup"); b.disabled = true; b.textContent = "Setting up…";
+    try { await stSetup(); await stLoad(); if (stHereOk()) await stSetHere(true); await stHereSync(); toast("Studio is ready"); } catch (e) { toast(e.message, true); }
+    b.disabled = false; b.textContent = "Set up Studio";
+  });
+  on("stHere", "click", async () => {
+    const b = $("stHere"); if (b.disabled) return; b.disabled = true;
+    try { await stSetHere(!b.classList.contains("on")); } catch (e) { toast(e.message, true); }
+    b.disabled = false; await stHereSync();
+  });
+  on("stGo", "click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.obs.call("SetCurrentProgramScene", { sceneName: b.dataset.scene }).catch((e2) => toast(e2.message, true));
+  });
+  on("scrSel", "change", (e) => pickSource(false, e.target.value));
+  // tabs and resets
+  on("stTabs", "click", (e) => { const b = e.target.closest("button[data-t]"); if (!b) return; if(b.dataset.t==="camera"&&stKind(ST.layout)!=="screen")ST.adjWho="cam"; stOpenPage(b.dataset.t); stRender(); });
+  $("stBody").addEventListener("click", (e) => { const b = e.target.closest("[data-reset]"); if (b) { stReset([b.dataset.reset]); toast(b.dataset.name + " reset"); } });
+  on("stResetAll", "click", () => { if(!window.confirmStudioReset())return; stReset(Object.keys(ST_RESET)); toast("Studio reset"); });
+  // the canvas: pick, move, resize, nudge
+  const stage = $("stStage"); let drag = null;
+  stage.addEventListener("pointerdown", (e) => {
+    const h = e.target.closest("[data-h]"), el = e.target.closest("[data-who]");
+    if (!h && !el) return;
+    if (el) ST.adjWho = el.dataset.who;
+    const who = ST.adjWho, a = ST.adj[who], rc = stage.getBoundingClientRect(), g = stGeom(ST, 160, 90)[who]; if (!g) return;
+    const at = (x, y) => [rc.left + x / 160 * rc.width, rc.top + y / 90 * rc.height], far = ([x, y]) => Math.hypot(e.clientX - x, e.clientY - y);
+    // A held frame grows out of the corner it is held in. Anything else grows from its middle.
+    const pin = stPin(ST, who), middle = at(g.x + g.q / 2, g.y + g.h / 2), held = pin && at(g.x + pin[0] * g.q, g.y + pin[1] * g.h);
+    const from = held && far(held) > far(middle) * .9 ? held : middle;
+    drag = { who, resize: !!h, x0: e.clientX, y0: e.clientY, s0: a.size, w: rc.width, h: rc.height, cx: from[0], cy: from[1], d0: Math.max(4, far(from)) };
+    stage.setPointerCapture(e.pointerId); stage.classList.add("drag"); stage.focus({preventScroll:true}); stRender(); e.preventDefault();
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const a = ST.adj[drag.who], snap = (v) => (Math.abs(v) < 1.2 ? 0 : Math.round(v * 10) / 10);
+    if (drag.ax === undefined) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 3) return;      // a click only selects
+      if (!drag.resize) stLoosen(drag.who);
+      drag.ax = a.x; drag.ay = a.y;
+    }
+    if (drag.resize) a.size = Math.max(20, Math.min(200, Math.round(drag.s0 * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0)));
+    else {
+      a.x = Math.max(-100, Math.min(100, snap(drag.ax + (e.clientX - drag.x0) / drag.w * 100)));
+      a.y = Math.max(-100, Math.min(100, snap(drag.ay + (e.clientY - drag.y0) / drag.h * 100)));
+    }
+    stConstrain(drag.who);stDrawStage();stQueue();
+  });
+  const dragEnd = () => { if (!drag) return; drag = null; stage.classList.remove("drag"); stRender(); stPush(); };
+  stage.addEventListener("lostpointercapture",dragEnd);stage.addEventListener("pointerup", dragEnd); stage.addEventListener("pointercancel", dragEnd);
+  stage.addEventListener("keydown", (e) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+    stLoosen(ST.adjWho);const a = ST.adj[ST.adjWho], k = e.shiftKey ? 2 : 0.5;
+    a.x = Math.max(-100,Math.min(100,Math.round((a.x+d[0]*k)*10)/10)); a.y = Math.max(-100,Math.min(100,Math.round((a.y+d[1]*k)*10)/10));
+    e.preventDefault();stConstrain(ST.adjWho);stRender();stQueue();
+  });
+  segPick("stAdjWho", (v) => { ST.adjWho = v;stStageShot(80,false); });
+  on("stAdjCenter", "click", () => $("stPos").querySelector('[data-i="4"]')?.click());
+  on("stAdjReset", "click", () => { ST.adj[ST.adjWho] = { ...ADJ0 }; const kind=stKind(ST.layout);if(kind!=="bubble"&&(ST.adjWho==="cam"||kind==="screen"))ST.sizes={...ST.sizes,[kind]:"M"};if(ST.adjWho==="cam"){ST.camAnchor=null;if(stKind(ST.layout)==="bubble"){ST.pos=[1,1];ST.size="M"}}else ST.scale=ST_DEF.scale; stRender(); stPush(); });
+  // layout
+  on("stTypes", "click", (e) => { const b = e.target.closest("button[data-k]"); if (!b) return; const key=b.dataset.k;
+    if(key==="bubble"&&stKind(ST.layout)!=="bubble"){
+      ST.vars.bubble="bubble";
+      ST.camShape.bubble={s:"circle",r:"1:1"};
+    }
+    switchLayout(stKindLayout(key)); stRender(); stPush(); });
+  segPick("stVar", (v) => { if (stKind(v) === "cam") delete ST.camShape.cam; switchLayout(v); ST.vars[stKind(v)] = v; stPush(); });   // Camera only: each variant brings its own shape
+  segPick("stSide", (v) => { if(ST.side===v)return; ST.side = v; for(const a of Object.values(ST.adj)){a.x=0;a.y=0;a.at=null} ST.adjWho="cam";stPush(); });
+  // The shared pad places the selected layer, including the screen in solo mode.
+  on("stPos","click",e=>{
+    const button=e.target.closest("[data-i]");
+    if(!button)return;
+    const anchor=ANCHORS[+button.dataset.i], who=ST.adjWho, kind=stKind(ST.layout);
+    const frame=ST.adj[who];
+    frame.x=frame.y=0;frame.at=null;
+    if(who==="cam"&&kind==="bubble")ST.pos=[...anchor];
+    else if(who==="cam"&&kind==="cam"&&!["cam-full","cam-stretch"].includes(ST.layout))ST.camAnchor=[...anchor];
+    else frame.at=[...anchor];
+    stRender();stPush();
+  });
+  segPick("stSize", (v) => {
+    if (ST_FULL[ST.layout]) switchLayout(ST.vars[stKind(ST.layout)] = ST_FULL[ST.layout]);     // a full frame has no size: it becomes a framed one
+    const kind = stKind(ST.layout), who = kind === "screen" ? "scr" : "cam";
+    if (kind === "bubble") ST.size = v; else ST.sizes = { ...ST.sizes, [kind]: v };
+    ST.adj[who].size = 100; ST.adjWho = who; stPush();
+  });
+  segPick("stMotion", (v) => { ST.motion = v; stPush(); });
+  slide("stAdjSize", (v) => { ST.adj[ST.adjWho].size = v;stConstrain(ST.adjWho); });
+  slide("stAdjTilt", (v) => { ST.adj[ST.adjWho].tilt = v; });
+  slide("stScale", (v) => { ST.scale = v; });
+  // corners
+  on("stCorners", "click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; ST.corners=b.dataset.v;ST.adj.cam.radius=ST.adj.scr.radius=0;
+    if(ST.corners!=="custom")ST.radius=ST_CORNER_R[ST.corners]||16;
+    if(ST.corners==="custom"&&ST.radius<2)ST.radius=32;
+    ST.cornerEach=false;ST.cornerK=[100,100,100,100]; stRender(); stPush(); });
+  slide("stRadius", (v) => { ST.radius = v; });
+  on("stEach", "click", () => { ST.cornerEach = !ST.cornerEach; stRender(); stPush(); });
+  for (let i = 0; i < 4; i++) slide("stK" + i, (v) => { ST.cornerK = ST.cornerK.map((x, j) => (j === i ? v : x)); });
+  slide("stAdjRad", (v) => { ST.adj[ST.adjWho].radius = v; });
+  slide("stFeather", (v) => { ST.feather = v; });
+  // style and border
+  on("stStyles", "click", (e) => {
+    const b = e.target.closest("button[data-v]"); if (!b) return;
+    const p = (ST_STYLES.find((x) => x[0] === b.dataset.v) || [])[2]; if (!p) return;
+    ST.styleId = b.dataset.v;
+    for (const [k, v] of Object.entries(p)) ST[k] = k === "bPos" ? { ...ST.bPos, ...v } : v;
+    stRender(); stPush();
+  });
+  on("stBorders", "click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; ST.border = b.dataset.v; stRender(); stPush(); });
+  segPick("stBPos", (v) => { ST.bPos = { ...ST.bPos, [ST.border]: v }; stPush(); });
+  segPick("stSolidDir", (v) => { ST.solidDir = v; stPush(); });
+  segPick("stStyleOn", (v) => { stStyleFor(v); stPush(); });
+  slide("stBorderW", (v) => { ST.borderW = v; });
+  slide("stSolidK", (v) => { ST.solidK = v; });
+  colour("stBorderColor", (v) => { ST.borderColor = v; });
+  colour("stRimColor", (v) => { ST.rimColor = v; });
+  slide("stRimA", (v) => { ST.rimA = v; });
+  colour("stSnakeColor", (v) => { ST.snake.color = v; });
+  slide("stSnakeThick", (v) => { ST.snake.thick = v; });
+  slide("stSnakeGlow", (v) => { ST.snake.glow = v; });
+  slide("stSnakeBase", (v) => { ST.snakeBase = v; });
+  slide("stSnakePulse", (v) => { ST.snake.pulse = v; });
+  slide("stSnakeLap", (v) => { ST.snake.lap = v; });
+  slide("stFrost", (v) => { ST.frost = v; });
+  slide("stGlassWk", (v) => { ST.glassWk = v; });
+  slide("stGlass", (v) => { ST.glass = v; });
+  slide("stGlassShine", (v) => { ST.glassShine = v; });
+  colour("stGlassColor", (v) => { ST.glassColor = v; });
+  // shadow
+  slide("stShadowK", (v) => { ST.shadowK = v; });
+  slide("stShadowS", (v) => { ST.shadowS = v; });
+  slide("stShadowD", (v) => { ST.shadowD = v; });
+  colour("stShadowColor", (v) => { ST.shadowColor = v; });
+  // background
+  segPick("stBgType", (v) => {
+    if (ST.bg.type === v) {applyVisibleBg().catch(err=>toast(err.message, true));return;}
+    if(ST.bg.file&&["image","video","gradient"].includes(ST.bg.type))ST.mediaFiles[ST.bg.type]=ST.bg.file; ST.bg.type = v;
+    const list = { gradient: ST_LIB.gradients, image: ST_LIB.images, video: ST_LIB.videos }[v] || [];
+    if (list[0]) ST.bg.file = ST.mediaFiles[v] || list[0].file;
+    applyVisibleBg().then(() => stStageShot(300)).catch((e) => toast(e.message, true));
+  });
+  on("stBgTiles", "click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.color) ST.bg.color = b.dataset.color; else ST.bg.file = b.dataset.file;
+    stRender(); applyVisibleBg().then(() => stStageShot(300)).catch((e2) => toast(e2.message, true));
+  });
+  on("stBgUse", "click", () => {
+    const p = $("stBgPath").value.trim().replace(/^"|"$/g, ""); if (!p) return;
+    ST.bg.file = p.replace(/\\/g, "/");
+    if (/\.(mp4|mov|webm|mkv|m4v|gif)$/i.test(p)) ST.bg.type = "video"; else if (ST.bg.type !== "image") ST.bg.type = "image";
+    stRender(); applyVisibleBg().then(() => { toast("Background set"); stStageShot(300); }).catch((e) => toast(e.message, true));
+  });
+  colour("stBgColor", (v) => { ST.bg.color = v; }, () => applyVisibleBg().then(() => stStageShot(300)).catch(e => toast(e.message, true)));
+  slide("stAmbDim", (v) => { ST.ambDim = v; }, () => { clearTimeout(stApplyBg._t); stApplyBg._t = setTimeout(() => applyVisibleBg().then(() => stStageShot(300)).catch(e => toast(e.message, true)), 60); });
+  // camera
+  on("stLooks", "click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; ST.look = b.dataset.v; stRender(); stPush(); });
+  segPick("stClean", (v) => {
+    ST.clean = v;
+    const p = CLEAN_PRESETS.find((x) => x.name === v);
+    if (p) ST.cleanV = { ...cleanZero(), ...p.v };
+    stApplyClean().then(() => stStageShot(300)).catch((e) => toast(e.message, true));
+  });
+  for (const k of CLEAN_KEYS) slide("stC_" + k, (v) => { ST.cleanV[k] = v; ST.clean = "Custom"; }, () => { clearTimeout(stApplyClean._t); stApplyClean._t = setTimeout(() => stApplyClean().then(() => stStageShot(300)).catch(() => {}), 60); });
+  slide("stZoom", (v) => { ST.zoom = v; });
+  on("stMirror", "click", () => { ST.mirror = !ST.mirror; stRender(); stPush(); });
+  // cursor
+  for(const k of ["curve","panX","panY","trail"])slide(k,v=>ST[k]=v);
+  on("cursorMaster","click",()=>{ST.cursorOn=!ST.cursorOn;stRender();stPush()});
+  on("cursorUpload","click",()=>$("cursorFile").click());
+  on("cursorFile","change",async e=>{
+    const file=e.target.files[0];e.target.value="";
+    if(!file)return;
+    if(!["image/png","image/webp","image/jpeg"].includes(file.type)||file.size>2097152)return toast("Choose a PNG, WebP or JPG under 2 MB.");
+    try{
+      const img=await createImageBitmap(file);
+      const c=document.createElement("canvas");c.width=c.height=64;
+      const ctx=c.getContext("2d"),scale=64/Math.max(img.width,img.height),w=scale*img.width,h=scale*img.height;
+      ctx.drawImage(img,(64-w)/2,(64-h)/2,w,h);img.close();
+      if(!ctx.getImageData(0,0,64,64).data.some((v,i)=>i%4===3&&v>0))throw Error();
+      ST.customIcon=c.toDataURL("image/png").split(",")[1];
+      ST.pointer=4;ST.cursorOn=true;if(!ST.ringSize)ST.ringSize=100;
+      stRender();stPush();window.trackIcon?.();
+    }catch{toast("Choose a readable image with visible pixels.")}
+  });
+  segPick("pointer",v=>{
+    if(v==="4"&&!ST.customIcon){$("cursorFile").click();return}
+    ST.pointer=+v;stPush();
+  });
+  segPick("stFollow", (v) => { ST.follow = v; stPush(); });
+  slide("stFZoom", (v) => { ST.fzoom = v; });
+  slide("stFHold", (v) => { ST.fhold = v; });
+  slide("stFSpeed", (v) => { ST.fspeed = v; });
+  on("stRings", "click", () => { ST.rings = !ST.rings; stRender(); stPush(); });
+  colour("stRingColor", (v) => { ST.ringColor = v; });
+  slide("stRingSize", (v) => { ST.ringSize = v; });
+}
+
+/* lets a script drive the Studio through OBS (used by tests):
+   BroadcastCustomEvent {"obimo":"do","do":"setup"|"set"|"show","st":{...},"id":"x"}
+   answers with BroadcastCustomEvent {"obimoDone":"x","ok":true} */
+async function stRemote(d) {
+  let ok = true, error = "";
+  try {
+    if (d.do === "sources" && stReady && $("srcCard").hidden !== !d.on) $("sourceToggle").click();
+    if (d.do === "page") stOpenPage(d.p);
+    if (d.do === "here") { await stSetHere(!!d.on); await stHereSync(); }
+    if (d.do === "setup") { await stSetup(); await stLoad(); }
+    if (d.do === "set") {
+      const st = d.st || {}; if(st.layout) switchLayout(st.layout);
+      for (const [k, v] of Object.entries(st)) {
+        if (k === "adj") { for (const w of ["scr", "cam"]) if (v[w]) ST.adj[w] = { ...ST.adj[w], ...("x" in v[w] || "y" in v[w] ? { at: null } : {}), ...v[w] }; }
+        else ST[k] = v && typeof v === "object" && !Array.isArray(v) ? { ...ST[k], ...v } : v;
+      }
+      if (st.layout) ST.vars[stKind(st.layout)] = st.layout;
+      if (st.shape || st.shapes) stMigShapes(ST);
+      if (!stReady) await stLoad();
+      if (st.bg || "ambDim" in st) await stApplyBg();
+      if ("clean" in st || "cleanV" in st) await stApplyClean();
+      stRender(); await stPush();
+    }
+  } catch (e) { ok = false; error = e.message || String(e); }
+  S.obs.send("BroadcastCustomEvent", { eventData: { obimoDone: d.id || "done", ok, error } });
+}
+
+function paintRange(el) { const lo = +el.min, hi = +el.max; el.style.setProperty("--p", ((+el.value - lo) / (hi - lo)) * 100 + "%"); }
+
+/* Local sample, rendered only before a real OBS still is available. Static
+   artwork is defined once. Repositioning a frame only updates its <use>. */
+function mockStage(el, g) {
+  const NS=el.namespaceURI;
+  const rect=(x,y,w,h,color,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`;
+  const path=(d,fill)=>`<path d="${d}" fill="${fill}"/>`;
+  const clamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v));
+  const hex=v=>/^#[\da-f]{6}$/i.test(v)?v:'#ffffff';
+  if (!document.getElementById("ec-demo-library")) {
+    const lib=document.createElementNS(NS,"svg");
+    lib.id="ec-demo-library";
+    lib.style.cssText="position:absolute;left:0;top:0;width:0;height:0;pointer-events:none";
+    lib.setAttribute("aria-hidden","true");
+    const text=(x,y,t,s,color)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${color}" stroke="none">${t}</text>`;
+    const grad=(id,colors,dir='x2="0" y2="1"')=>`<linearGradient id="ec-${id}" ${dir}>${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+    const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
+    lib.innerHTML=`<defs>
+      ${grad("wall",["#1d5d61","#174a50","#0f343b"],'x2=".6" y2="1"')}
+      ${grad("peek",["#ff5a6d","#f2364f","#d3213d"],'x2=".5" y2="1"')}
+      ${grad("shine",["#ffffff","#ffffff22","#fff9","#ffffff11","#fff"],'x2="1" y2=".7"')}
+      <g id="ec-cut" font-family="Excalifont, Segoe UI, sans-serif" fill="none" stroke="#17191d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        ${rect(0,0,1152,648,"#f6f7f8").replace("/>",' stroke="none"/>')}
+        <path stroke="none" fill="#17191d" d="M0 0h1152v46H0z"/>
+        <circle cx="30" cy="23" r="11" stroke="#fff" stroke-width="3.6"/><path stroke="none" fill="#f2364f" d="M22.5 27q0-9 7.5-9t7.5 9q-3 5-7.5 5t-7.5-5z"/>
+        ${text(54,30,"My first tutorial",20,"#fff")}
+        <path stroke="#f2364f" stroke-width="13" d="M1034 23h0"/><path stroke="#5fc9bb" stroke-width="13" d="M1064 23h0"/><path stroke="#fff" stroke-width="13" d="M1094 23h0"/>
+        ${text(76,140,"How to make a good tutorial",62,"#17191d")}
+        <path stroke="#f2364f" stroke-width="7" d="M612 163q58-13 120-7t132-5M640 176q70-9 176-7"/>
+        <path fill="#fff" d="M83 226q110-7 232-2 7 82 2 176-120 7-233 1-7-90-1-175z"/>
+        <path stroke="#f2364f" stroke-width="7" d="M112 264l10 11 18-24M112 314l10 11 18-24"/><path stroke="#9aa1a9" stroke-width="6" d="M112 353h26v24h-26z"/>
+        <path stroke="#17191d" stroke-width="5" d="M164 266q52-5 112 0M164 316q40 5 86 0M164 366q50-6 98 0"/>
+        <path d="M340 318q24-18 52-3m-17-13 18 13-17 15"/>
+        <path fill="#fff" d="M417 226q116-6 244-1 6 88 1 175-124 7-244 0-7-88-1-174z"/>
+        <path stroke="none" fill="#cfeeea" d="M438 247h202v132H438z"/><path stroke="#17191d" stroke-width="5" d="M462 276h86M462 300h58M462 324h74"/>
+        <circle cx="601" cy="342" r="28" fill="#f2364f"/><path stroke="none" fill="#fff" d="M584 337a7.5 8 0 1 0 15 0 7.5 8 0 1 0-15 0m18 0a7.5 8 0 1 0 15 0 7.5 8 0 1 0-15 0"/><path stroke-width="6" d="M590 336h0m18 0h0"/><path stroke-width="3" d="M594 353q7 6 14 0"/>
+        <path d="M686 318q24-18 52-3m-17-13 18 13-17 15"/>
+        <path fill="#fff" d="M763 226q130-7 258-1 6 84 1 175-134 7-258 1-7-90-1-175z"/>
+        <path fill="#f2364f" d="M857 268q3-6 9-3l74 42q6 5 0 10l-74 43q-7 3-9-4-3-42 0-88z"/>
+        <path stroke="#5fc9bb" stroke-width="6" d="M806 262l-15-13M800 312h-19M809 362l-15 14M975 262l14-13"/>
+        <g stroke="none">
+          ${text(84,455,"1. Plan it",38,"#17191d")}${text(420,455,"2. Record it",38,"#17191d")}${text(766,455,"3. Share it",38,"#17191d")}
+          ${text(136,565,"Talk like you talk to a friend.",36,"#4c535b")}
+        </g>
+        <path stroke="#f2364f" stroke-width="5" d="M99 530v44M79 540l40 24M119 540l-40 24"/>
+      </g>
+      <g id="ec-person">
+        ${rect(0,0,160,90,"url(#ec-wall)")}
+        <path fill="#8fe3d4" opacity=".16" d="M0 0h91q4 27-22 42-34 20-69 8z"/>
+        <path fill="#0b2b30" d="M112 28h48v2.6h-48zM0 55h34v2.6H0z"/>
+        <path fill="#3b8d86" d="M118 11h5v17h-5zm12 3h7v14h-7zM8 40h6v15H8z"/><path fill="#dff3ee" d="M124.5 8h4v20h-4zM15 37h4v18h-4z"/><path fill="#205f61" d="M138 9h5v19h-5zM20 43h7v12h-7z"/>
+        <path fill="#2f8f6b" d="M150 28q-9-9-7-17 7 4 8 11 0-9 7-13 2 10-4 19z"/><path fill="#dff3ee" d="M145 24h11l-2 5h-7z"/>
+        <path fill="none" stroke="#15181d" stroke-width="5.5" stroke-linecap="round" d="M46 47Q43 10 80 10t34 37"/>
+        <path fill="url(#ec-peek)" d="M44 92Q43 60 49 41 57 17 80.5 16.5 104 17 111 42q6 20 5 50z"/>
+        <path fill="#fff" opacity=".17" d="M57 40q5-15 19-18-9 6-12 18-3 8-6 5-2-1-1-5z"/>
+        <rect x="38.5" y="38" width="11" height="22" rx="5.5" fill="#15181d"/><rect x="110.5" y="38" width="11" height="22" rx="5.5" fill="#15181d"/>
+        <path stroke="#4a525c" stroke-width="1.6" stroke-linecap="round" d="M41.5 44v10M118.5 44v10"/>
+        <ellipse cx="68.5" cy="43" rx="10.8" ry="11.4" fill="#fff"/><ellipse cx="92" cy="42.5" rx="11.2" ry="11.7" fill="#fff"/>
+        <ellipse cx="66.5" cy="41" rx="6" ry="6.4" fill="#111"/><ellipse cx="89.8" cy="40.5" rx="6.2" ry="6.6" fill="#111"/>
+        <circle cx="64.5" cy="38.5" r="1.9" fill="#fff"/><circle cx="87.7" cy="38" r="2" fill="#fff"/>
+        <path fill="none" stroke="#111" stroke-width="2.7" stroke-linecap="round" d="M69 61q10 9.5 22-1"/>
+        <path fill="none" stroke="#15181d" stroke-width="2.6" stroke-linecap="round" d="M160 72l-22-7-10 9"/>
+        <rect x="112" y="69" width="19" height="10" rx="5" transform="rotate(-24 121 74)" fill="#15181d"/><path stroke="#4a525c" stroke-width="1.2" d="M117 72l3.5 8m0-9.500l3.5 8"/>
+        <g fill="#f2364f"><ellipse cx="53" cy="86" rx="8.5" ry="7.5"/><ellipse cx="101" cy="86.5" rx="8.5" ry="7.5"/></g>
+        <path fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" d="M50 84.500v5m6-5v5M98 85v5m6-5v5"/>
+      </g>
+    </defs>`;
+    document.body.appendChild(lib);
+  }
+
+  const bg=ST.bg, stage=el.parentElement;
+  const local=bg.file && !/^(?:[a-z]{2,}:|[\\/]{2})/i.test(bg.file) ? fileUrl(bg.file) : "";
+  let video=stage.querySelector("video.ec-stage-video");
+  if (bg.type==="video" && local) {
+    if(!video) {
+      video=document.createElement("video");
+      video.className="ec-stage-video";
+      video.loop=video.muted=video.autoplay=video.playsInline=true;
+      video.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none";
+      stage.prepend(video);
+    }
+    if(video.getAttribute("src")!==local)video.src=local;
+  } else if(video) video.remove();
+  el.style.background=bg.type==="video"?"transparent":bg.type==="color"?hex(bg.color):
+    bg.type==="ambient"?"#222":local?'center / cover url("'+local+'")':"linear-gradient(120deg,#8177ff,#ff9c88)";
+  const artwork=[];
+  if(bg.type==="ambient")artwork.push(`<use href="#ec-cut" transform="translate(-8 -4.5) scale(.153)" style="filter:blur(26px) brightness(${clamp(1-ST.ambDim/100)})" pointer-events="none"/>`);
+  const guides=el.querySelector("path:not([data-who])");
+  const defs=[];
+  for(const node of el.querySelectorAll("[data-who]")){
+    const who=node.dataset.who,r=g[who],cam=who==="cam";
+    const id="ec-stage-"+who;
+    const d=node.getAttribute("d");
+    defs.push(`<clipPath id="${id}"><path d="${d}"/></clipPath>`);
+    const unit=Math.max(r.w,200/12)*.18/130;
+    const st=stStyle(ST,cam);
+    const border=r.bleed?"none":st.border;
+    const position=st.bPos[border]||"outside";
+    const snake=st.snake;
+    const width=border==="snake"?snake.thick/12:border==="glass"?
+      (position==="inside"?(12+36*st.glass/100)*.45/12:Math.max(1/3,Math.min(r.w,r.h*1.78)*(.010+.016*st.glass/100)))*st.glassWk/100:
+      border==="transparent"?rimPx(st.borderW)/12:Math.max(.1,4*unit*st.borderW/100);
+    const before=[],after=[];
+    if(!r.bleed&&st.shadow!=="none"){
+      const deep=st.shadow==="deep",dist=(deep?2:1)*st.shadowD/100,blur=(deep?2.4:1.25)*st.shadowS/100;
+      before.push(`<path d="${d}" transform="translate(0 ${dist})" style="filter:blur(${blur}px)" fill="${hex(st.shadowColor)}" opacity="${clamp((deep?.8:.46)*st.shadowK/100)}"/>`);
+    }
+    if(border==="solid"){
+      const off=24*unit*st.solidK/100;
+      before.push(`<path d="${d}" transform="translate(${off*({left:-1,down:0,right:1}[st.solidDir]||0)} ${off})" fill="${hex(st.borderColor)}"/>`);
+    }
+    if(border!=="none"){
+      const stroke=(color,opacity,w=width,extra="")=>`<path d="${d}" fill="none" stroke-linejoin="round" stroke="${color}" stroke-width="${w*(position==="middle"?1:2)}" opacity="${clamp(opacity)}" ${extra}/>`;
+      let outline="";
+      if(border==="glass"){
+        outline=stroke(hex(st.glassColor),.13+st.frost/180)+stroke("url(#ec-shine)",st.glassShine/160)+stroke("#fff",.55*st.glassShine/100,.12);
+      }else if(border==="snake"){
+        const dash=`pathLength="100" stroke-dasharray="${snake.pulse} ${100-snake.pulse}" stroke-dashoffset="9"`;
+        outline=stroke(hex(snake.color),st.snakeBase/100)+stroke(hex(snake.color),snake.glow/100,width*3,dash+' style="filter:blur(.7px)"')+stroke(hex(snake.color),1,width,dash);
+      }else outline=border==="solid"?stroke(hex(st.borderColor),1):stroke(hex(st.rimColor),st.rimA/100);
+      if(position==="outside")before.push(outline);
+      else after.push(position==="inside"?`<g clip-path="url(#${id})">${outline}</g>`:outline);
+    }
+    const zoom=cam?ST.zoom/100:(ST.follow!=="off"?ST.fzoom/100:1);
+    const ratio=(r.w/r.h)/(16/9);
+    const sx=(r.fit==="stretch"?1:Math.min(1,ratio))/zoom;
+    const sy=(r.fit==="stretch"?1:Math.min(1,1/ratio))/zoom;
+    const w=r.q/sx,h=r.h/sy;
+    const ox=(w-r.q)*.5*(cam?1+(ST.panX||0)/100:1);
+    const oy=(h-r.h)*.5*(cam?1+(ST.panY||0)/100:1);
+    const cx=r.x-ox, cy=r.y-oy;
+    const content=[];
+    if(cam) {
+      const v=ST.cleanV,l={...ST_LOOK0,...(ST_LOOKS.find(a=>a[0]===ST.look)||[])[1]};
+      const warmth=l.warmth+v.warmth/100;
+      const fx=`brightness(${Math.max(.05,l.exposure+v.brightness/100+v.shadows/300)}) contrast(${l.contrast+v.contrast/100}) saturate(${Math.max(0,l.saturation+v.saturation/100)})`;
+      content.push(`<use href="#ec-person" transform="translate(${cx} ${cy}) scale(${w/160} ${h/90})" style="filter:${fx}"/>`);
+      if(warmth)content.push(`<path d="${d}" fill="${warmth>0?"#ff9624":"#397aff"}" opacity="${Math.abs(warmth)*.21}"/>`);
+    } else {
+      content.push(`<use href="#ec-cut" transform="translate(${cx} ${cy}) scale(${w/1152} ${h/648})"/>`);
+      if(ST.cursorOn&&ST.ringSize>0&&(ST.pointer||(ST.rings))){
+        const color=hex(ST.ringColor),size=ST.ringSize/100;
+        const cursor=ST.pointer===4&&/^[A-Za-z0-9+/]+=*$/.test(ST.customIcon)?`<image href="data:image/png;base64,${ST.customIcon}" x="-1.33" y="-1.33" width="2.66" height="2.66"/>`:['','<path d="M0 0v1.85l.44-.42.4.85.4-.18-.4-.85.59-.04Z"/>','<circle r=".65"/>','<path d="M-1-.13h.87V-1h.26v.87H1v.26H.13V1h-.26V.13H-1Z"/>'][ST.pointer]||"";
+        const trail=ST.pointer&&ST.trail?repeatTrail(ST.trail/100,color):"";
+        content.push(`<g transform="translate(${cx+w*.561} ${cy+h*.589}) scale(${size})" fill="${color}">${trail}${ST.rings?`<circle r="2.6" stroke="${color}" stroke-width=".2" fill="none" opacity=".8"/>`:""}<g stroke="#151629" stroke-width=".16" stroke-linejoin="round">${cursor}</g></g>`);
+      }
+    }
+    const mirror=cam&&ST.mirror?` transform="translate(${2*r.x+r.q} 0) scale(-1 1)"`:"";
+    artwork.push(`<g pointer-events="none">${before.join("")}<g clip-path="url(#${id})"><g${mirror}>${content.join("")}</g></g>${after.join("")}</g><path d="${d}" fill="transparent" data-who="${who}" stroke="${who===ST.adjWho?"#8ec4ff":"none"}" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`);
+  }
+  el.innerHTML=`<defs>${defs.join("")}</defs>${artwork.join("")}`;
+  if(guides&&stage.classList.contains("drag")){guides.setAttribute("pointer-events","none");el.appendChild(guides);}
+  function repeatTrail(k,color){
+    return Array.from({length:12},(_,i)=>`<circle cx="${i*k}" cy="${i*k*.44}" r="${.46-i*.03}" fill="${color}" opacity="${.72-i*.055}"/>`).join("");
+  }
+}
+
+$("btnConn").onclick = () => { const c = $("connectCard"); c.hidden = S.connected && !c.hidden; if (!c.hidden) setConn("password"); };
+$("btnManual").onclick = () => { disconnectStudio(); S.auto = false; setStatus("", "offline"); setConn("password"); };
+/* settings handed over by obimo.lua: nothing to type. While the server is off, obimo.lua keeps
+   checking OBS's setting and rewrites the file, so wait for that instead of asking for a restart. */
+function useConnFile(auto) {
+  S.auto = true;
+  $("cHost").value = "127.0.0.1"; $("cPort").value = String(auto.port || 4455); $("cPass").value = auto.auth ? (auto.password || "") : "";
+  if (auto.enabled) { connect(true); return; }
+  setConn("off"); setStatus("err", "offline");
+  clearTimeout(S.offT);
+  S.offT = setTimeout(async () => {
+    const next = await loadConnFile();
+    if (S.auto && !S.obs && $("manualForm").hidden) useConnFile(next && next.found ? next : auto);
+  }, 2000);
+}
+$("btnRetry").onclick = () => location.reload();     // reads OBS's connection file again
+$("btnConnect").onclick = () => { S.auto = false; connect(false); };
+$("version").textContent = "Obimo " + VERSION;
+wireStudio(); stRender();
+(async () => {
+  $("connectCard").hidden = false; setConn("connecting");
+  if(location.search.includes('preview')){
+ $("connectCard").hidden=$("stHere").parentElement.hidden=true;
+ $("main").hidden=$("stBody").hidden=false;
+ setStatus("", "Preview");$("btnConn").onclick=()=>location.search="";
+ return;
+ }
+ const auto = await loadConnFile();
+  if (S.obs || !$('manualForm').hidden) return;
+  if (auto && auto.found) { useConnFile(auto); return; }
+  const conn = load("conn", null);
+  if (conn) { $("cHost").value = conn.host; $("cPort").value = conn.port; $("cPass").value = conn.pass || ""; connect(true); }
+  else { setConn("password"); setStatus("", "offline"); }
+})();
+</script>
+<script src="studio-icons.js"></script><script src="studio-camera.js"></script><script src="studio-sources.js"></script><script src="studio-frame.js"></script><script src="studio-recording.js"></script><script src="studio-hotkeys.js"></script><script src="studio.js"></script><script src="studio-wordmark.js"></script><script src="studio-welcome.js"></script><script src="studio-update.js"></script></body>
+</html>

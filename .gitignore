@@ -1,0 +1,20 @@
+# Holds the OBS WebSocket password. Written by obimo.lua. Never commit or share. The second one is its name up to 6.9.0.
+obimo-connection.js
+easycam-connection.js
+
+# Your own background list (paths on your PC)
+my-backgrounds.js
+
+*.log
+backup/
+
+# Local OBS diagnostics and development dependencies
+tools/check-frames-output/
+node_modules/
+
+# Local-only wallpaper references
+local-kit.js
+
+# Build output
+dist/
+

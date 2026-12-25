@@ -1,0 +1,680 @@
+:where(button){width:auto;min-height:0;padding:0;gap:0;overflow-wrap:normal;white-space:normal}
+ /* The editor, on the local Vessel foundation. */
+@font-face{font-family:Geist;src:url(geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Excalifont;src:url(Excalifont-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+:root{
+ --bg:var(--vbg-surface-primary);--bg2:var(--vbg-surface-secondary);
+ --bg3:color-mix(in srgb,var(--bg) 91%,var(--fg));--bg4:color-mix(in srgb,var(--bg) 82%,var(--fg));
+ --fg:var(--vbg-text-primary);--mut:var(--vbg-text-secondary);--mut2:var(--mut);
+ --line:var(--vbg-border-subtle);--line2:var(--vbg-border-default);--line3:var(--vbg-border-strong);
+ --acc:var(--fg);--blue:var(--fg);--ok:var(--vbg-color-success);--err:var(--vbg-color-error);
+ --font:Geist,"Segoe UI",sans-serif;--r:var(--vbg-radius);--r2:var(--vbg-radius-small)
+}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+body{min-width:0} .app{max-width:1600px;padding:9px;gap:8px}
+.brand{font-size:14px;letter-spacing:-.3px;gap:6px;white-space:nowrap}
+.top{gap:6px;min-height:28px}
+#sourceToggle{font-size:11.5px;gap:5px;border:1px solid var(--line2);padding:0 9px;background:var(--bg2);color:var(--fg)}
+#statusPill{background:transparent;border:0;font:11px var(--font);padding:0 4px}
+#srcCard,#connectCard{max-width:640px;width:100%;align-self:center}
+#srcCard>.icon-btn{float:right}
+.src{grid-template-columns:54px minmax(0,1fr)}.select{width:100%;min-width:0}
+#stBody{gap:9px!important}
+.canvas,.controls,.looks,.editor,.more[open]{display:flex;flex-direction:column;min-width:0;gap:8px}
+.utilities,.history,.savePanel,.canvasTop{display:flex;align-items:center;gap:3px}
+.canvasTop{justify-content:space-between}
+.utilities{margin-left:auto}
+.st-onrow{gap:6px;min-height:22px;overflow:hidden;flex-direction:row-reverse}
+#stBody .st-onrow{flex-wrap:nowrap}
+.st-onrow .label{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.icon-btn{border:0;background:none;width:25px;height:24px;border-radius:5px;color:var(--mut);padding:0}
+.icon-btn:hover,.icon-btn[aria-pressed=true]{color:var(--acc);background:var(--bg3)}
+.icon-btn:disabled{opacity:.4;cursor:default}
+.st-stage{width:100%;border:0;border-radius:6px;align-self:center;background:var(--bg)}
+.st-stage.img #stStageSvg{background:transparent!important}
+.st-stage.eye [data-who]{stroke:transparent}.st-stage.eye .st-hd,.st-stage.eye.img svg{opacity:0}
+.st-stage.grid:after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(100% - 1px),#ffffff54 0),linear-gradient(0deg,transparent calc(100% - 1px),#ffffff54 0);background-size:33.33333% 33.33333%}
+.st-hd{width:8px;height:8px;margin:-4px 0 0 -4px;border-width:1px;background:#fff}
+.st-hd:before{content:"";inset:-6px;position:absolute}
+.st-bar{gap:6px;justify-content:space-between}
+#current{color:var(--mut2);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-bar .btn{height:26px}
+.st-bar .spacer{flex:1}
+#saved{display:flex;gap:6px;flex-wrap:wrap}
+#saved:empty,.hint:empty{display:none}
+#saved>div,#saved button{display:inline-flex;align-items:center;gap:5px}
+#saved>div{background:var(--bg3);border-radius:6px;padding:4px 7px;max-width:100%;overflow-wrap:anywhere}
+.looks{background:var(--bg2);border:1px solid var(--line);padding:8px;border-radius:var(--r)}
+.savePanel .input{min-width:0;flex:1}
+.st-pane{background:var(--bg2);gap:10px;padding:11px;border:1px solid var(--line);border-radius:8px}
+.st-ph{font-size:13px;letter-spacing:-.15px}
+.st-ph .link,.quickLinks,.link{font-size:11.5px}
+.link{color:var(--acc)}
+.label{color:var(--mut);font-weight:450;text-transform:none;font-size:12px;letter-spacing:0}
+#stBody .st-lay{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.st-lay button,.stile,.st-styles button{color:var(--mut);font-weight:500;background:var(--bg);font-size:11.5px;gap:4px;align-items:center}
+.st-lay button{padding:6px 4px;line-height:1.25;border-color:transparent}
+.st-lay button svg{width:70%;max-width:83px}
+.st-lay svg>rect:first-child{fill:transparent}
+.st-lay button.on,.stile.on,.st-styles button.on{background:var(--bg3);color:var(--fg);box-shadow:none;border-color:var(--fg)}
+.st-lay button.on svg>rect:nth-child(2){fill:var(--mut)}
+#stTypes button[data-k=cam] svg>rect:nth-child(2){fill:var(--fg)}
+.st-lay button:hover,.stile:hover,.st-styles button:hover{color:var(--fg);border-color:var(--line3)}
+.seg{flex-wrap:wrap;gap:2px;max-width:100%;border:0;background:var(--bg);padding:3px;border-radius:6px}
+.seg button{padding:4px 7px;font-size:11.5px;text-align:center;white-space:nowrap;font-weight:450}
+.seg button.on{background:var(--bg4);box-shadow:0 1px 2px #0003;color:var(--fg)}
+.st-bar .seg{border:1px solid var(--line)}
+.more{color:var(--mut);cursor:pointer}
+.more[open]{width:100%}
+.more[open] summary{margin-bottom:7px}
+.st-bub .st-pos{padding:4px;grid-template-columns:repeat(3,24px);grid-template-rows:repeat(3,14px);border:none;background:var(--bg)}
+.st-pos button{border:0;background:var(--line3)}
+.st-pos button.on{background:var(--acc)}
+.stile{height:55px;padding:4px;gap:4px}
+.st-corners{grid-template-columns:repeat(3,minmax(0,1fr))}
+.st-corners .stile svg{width:24px;height:24px;color:inherit}
+.st-styles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.st-styles button{padding:11px 1px 6px;gap:8px}
+.st-styles i{width:36px;background:var(--mut)}
+.stile .sw{height:24px;width:34px;border-radius:5px}
+.st-thumbs{grid-template-columns:repeat(3,minmax(0,1fr));max-height:none;overflow:visible;padding:2px;gap:6px}
+.st-thumbs button{border-radius:6px;position:relative}
+.st-thumbs button[data-file]:after{content:attr(title);position:absolute;inset:auto 0 0;padding:9px 3px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(transparent,#111b);color:var(--fg);font-size:10px;text-align:center;border-radius:0 0 6px 6px}
+.st-thumbs:has([data-color]){grid-template-columns:repeat(5,minmax(0,1fr))}
+.st-thumbs button[data-color]{aspect-ratio:1.45}
+.st-thumbs button.on:before{content:'✓';color:#14161a;position:absolute;right:4px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--fg);text-align:center;font:600 11px/15px var(--font)}
+.ctl{grid-template-columns:96px minmax(20px,1fr) 55px;gap:7px}
+.ctl .val{box-sizing:border-box;width:55px;font:11px var(--mono);color:var(--fg);padding:4px;text-align:center;height:auto;background:var(--bg3);cursor:text}
+input[type=range]{min-width:0}
+input[type=range]::-webkit-slider-thumb{box-shadow:0 1px 3px #0004}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--blue) var(--p),var(--line2) var(--p))}
+summary{cursor:pointer;color:var(--mut);font-size:12px}
+.fine{border-top:1px solid var(--line);padding:9px 0 0;min-width:0}
+.fine[open]>summary{margin-bottom:9px}
+.fine>.ctl{margin-bottom:8px}
+.fine>.col{min-width:0}
+.sectionReset{align-self:flex-end}
+.hint{overflow-wrap:anywhere;color:var(--mut2);line-height:1.45}
+.shadowList i{display:block;height:16px;width:26px;background:#797e88;border-radius:4px;margin:3px auto 8px;box-shadow:0 4px 5px #000b}
+.shadowList :nth-child(2) i{box-shadow:0 6px 4px #000b}
+.shadowList :nth-child(3) i{box-shadow:0 2px 10px black}
+.shadowList :nth-child(4) i{box-shadow:0 3px 0 black}
+button:focus-visible,.link:focus-visible,.val:focus-visible,summary:focus-visible{outline:2px solid var(--blue)!important;outline-offset:1px}
+@media(max-width:679px){
+ .st-stage{max-width:min(100%,max(232px,49vh))}
+ .st-pane{gap:8px;padding:9px}
+ .st-lay button svg{max-width:58px}
+ .st-lay button{padding:5px 3px}
+ #statusPill{padding:0}
+ #statusText{display:none}
+}
+@media(min-width:680px){
+ .app{padding:14px;gap:12px}
+ #stBody{display:grid;grid-template-columns:minmax(0,1fr) clamp(336px,36vw,465px);align-items:start;gap:15px!important}
+ .canvas{position:sticky;top:12px;padding:12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}
+ .st-stage{max-width:max(245px,calc((100vh - 207px)*1.7778))}
+}
+@media(max-width:360px),(min-width:680px) and (max-width:749px){
+ #current{display:none}
+ .brand{font-size:12px}
+ #sourceToggle{padding:0 6px}
+ .seg button{padding:4px 5px;font-size:11px}
+ .utilities{gap:1px}.utilities .icon-btn{width:22px}
+ #stSize{flex-wrap:nowrap}
+ .st-bub .st-pos{grid-template-columns:repeat(3,17px)}
+ .st-styles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .st-onrow .label{max-width:84px}
+}
+@media(max-height:450px){.canvas{position:static}.st-stage{max-width:290px}}
+@media(max-width:315px){#grid{display:none}.st-bub{gap:5px}.st-onrow .label{max-width:60px}}
+@media(max-width:679px) and (max-height:740px){
+ .canvas{gap:5px}.app{gap:6px;padding:6px 8px}
+ .st-stage{max-width:min(100%,max(220px,42vh))}
+ #stBody{gap:6px!important}
+ .st-lay button svg{max-width:54px}
+ .st-lay button{padding:4px 3px}
+ .st-pane{gap:7px;padding:8px}
+}
+.st-onrow .label{font-size:11.5px}
+@media(max-width:380px){.st-onrow .label{max-width:100px}}
+@media(max-width:310px){.st-onrow .label{max-width:54px}}
+@media(max-width:340px){.brand{font-size:11.8px}.top{gap:3px}}
+
+html{overflow-anchor:none}
+@media(max-width:365px){#grid{display:none}}
+/* Camera controls, source readouts and favorite compositions */
+.inputStrip{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:4px}
+.inputStrip button,.favorites button{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;padding:4px 6px;background:transparent;color:var(--mut);font-size:11.5px;line-height:1.3;cursor:pointer;min-width:0;border-radius:6px}
+.inputStrip button:hover,.favorites button:hover{background:var(--bg3);color:var(--fg)}
+.inputStrip svg,.favorites svg{flex:none}
+.inputStrip span,.favorites span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inputStrip button{background:var(--bg);border-color:var(--line)}
+.inputStrip button:hover{border-color:var(--line3)}
+.inputStrip svg{color:var(--acc)}
+.favorites{display:flex;gap:5px;flex-wrap:wrap;max-height:92px;overflow:auto}
+.favorites:empty{display:none}
+.favorites button{background:var(--bg2);border-color:var(--line);max-width:100%}
+.favorites button[aria-pressed=true]{border-color:var(--fg);color:var(--fg);background:var(--bg3)}
+#saved button[data-star],#saved button[data-drop]{min-height:23px;min-width:21px;justify-content:center;flex:none}
+#saved [data-use]{padding:4px 0;min-width:0}
+#saved [data-drop].sure{color:#ff858d}
+#saved:empty{display:block;color:var(--mut2);font-size:11.5px}
+#saved:empty:before{content:"Save your current layout as a favorite."}
+@media(max-width:355px),(min-width:680px) and (max-width:760px){
+ .inputStrip button{font-size:11px;gap:4px;padding:4px}
+ .st-bub .seg button{padding:4px 3px}
+ .st-bub{gap:6px}
+}
+@media(max-width:310px){
+ .canvasTop>.hint{font-size:10px}
+ .inputStrip button{font-size:10.5px}
+ .st-bub .seg button{font-size:10px}
+ .st-bub .st-pos{grid-template-columns:repeat(3,15px)}
+ .st-lay button{font-size:10.5px;overflow-wrap:anywhere}
+}
+@media(min-width:680px){.st-stage{max-width:max(220px,calc((100vh - 245px)*1.7778))}}
+@media(min-width:680px) and (max-height:600px){.canvas{position:static}}
+
+/* Camera source coordinates, independent of the outer stage frame. */
+.cropMap{position:relative;overflow:hidden;aspect-ratio:16/9;max-width:260px;margin:0 auto;touch-action:none;cursor:crosshair;border-radius:6px;background:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px),var(--bg4);background-size:10% 10%}
+.cropMap :is(img,svg){display:block;width:100%;height:100%;pointer-events:none}
+.cropMap img:not([src]){visibility:hidden}
+.cropMap span{box-sizing:border-box;position:absolute;border:2px solid #fff;box-shadow:0 0 0 400px #080a12a6,inset 0 0 0 1px #1116;cursor:grab}
+.cropMap:active span{cursor:grabbing}
+.cropMap:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cropTools{display:flex;align-items:center;gap:6px;margin:9px 0}
+.cropTools .seg{display:flex;flex:1}
+.cropTools .seg button{flex:1;padding:5px 2px}
+.cropTools button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#panXRow:has(:disabled),#panYRow:has(:disabled){opacity:.5}
+
+.cursorImport{display:flex;gap:7px;align-items:center;min-width:0}
+.cursorImport button,#pointer button{min-height:30px}
+#screenSolo[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.cursorGroup :focus-visible,#cursorMaster:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cursorGroup{display:flex;flex-direction:column;gap:9px}
+.cursorGroup[hidden]{display:none}
+#pointer{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px}
+#pointer button{padding:4px 1px;font-size:11px}
+.cursorImport img{width:26px;height:26px;object-fit:contain;background:var(--bg);border-radius:4px}
+.cursorImport .hint{flex:1;line-height:1.35}
+.cursorGroup .val{font-variant-numeric:tabular-nums}
+.st-stage{touch-action:none}
+@media(max-width:330px){#pointer{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#saved>div{display:flex;align-items:center;gap:5px}#saved [data-use]{flex:1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;text-align:left}
+#saved [data-drop],#saved [data-rename],#saved [data-star]{min-width:27px;height:28px;display:inline-flex;align-items:center;justify-content:center}
+#stResetAll[data-ready],#saved .sure{color:#ffc3c3;background:#421f24}
+.bc-tabs{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:3px;background:var(--bg);padding:3px;border-radius:8px}
+.bc-tabs button,.bc-grid button,.bc-item,#bcPos button{color:var(--mut);background:transparent;font-size:12px;min-height:30px;border-radius:6px;border:1px solid transparent;padding:2px;cursor:pointer}
+#windowSearch{min-width:0;flex:1}#shareItems{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;overflow:auto;max-height:44vh}
+.bc-item{display:flex;min-width:0;align-items:center;gap:10px;text-align:left;padding:10px;border:1px solid var(--line2);background:var(--bg3)}
+.bc-item span{flex:1;min-width:0}.bc-item strong,.bc-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-item small{font-size:11px;color:var(--mut2);margin-top:3px}
+.bc-item img{width:92px;max-height:64px;border-radius:4px}
+.bc-item:hover,.bc-grid button:hover,.bc-tabs button:hover{border-color:var(--mut)}
+/* Keep the editable canvas above the original compact tabs. */
+.brand{font-family:Excalifont,var(--font);font-size:20px;font-weight:var(--vbg-weight-regular);letter-spacing:-.02em}
+.brand{min-height:29px}      /* as high as the name in text was: the pages below start right under it */
+.brand svg{height:27px;width:auto;flex:none;overflow:visible}
+/* Peek: looks out, the ring wobbles, the eyes blink. Short and small, so it also plays with Windows animations off (vessel.css cuts the others). */
+:is(.brand,.welcome) :is(.o,.eyes){transform-box:fill-box;transform-origin:center}
+.brand.hello .peek{transform-box:fill-box;animation:peekUp cubic-bezier(.2,.85,.3,1) backwards;animation-duration:.42s!important}
+:is(.brand.hello,.brand.hey,.welcome.done) .o{animation:peekWobble ease-in-out;animation-duration:.55s!important}
+:is(.brand.hello,.brand.hey,.welcome.done) .eyes{animation:peekBlink .1s;animation-duration:.4s!important}
+.brand.hello .o{animation-delay:.4s}.brand.hello .eyes{animation-delay:.5s}
+@keyframes peekUp{from{transform:translateY(110%)}}
+@keyframes peekWobble{25%{transform:rotate(-5deg) scale(1.05,.95)}55%{transform:rotate(3deg) scale(.97,1.03)}80%{transform:rotate(-1deg)}}
+@keyframes peekBlink{25%,75%{transform:scaleY(.08)}50%{transform:none}}
+.captureState,#currentCapture{color:var(--mut);font:12px/1.4 var(--font);overflow-wrap:anywhere}
+#currentCapture{padding-bottom:var(--vbg-space-2);border-bottom:1px solid var(--line)}
+.inputStrip button:hover,#sourceToggle:hover{background:var(--bg3);border-color:var(--line3)}
+
+.bc-item[aria-pressed=false] svg:last-child{opacity:0}
+.bc-item strong{white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-weight:var(--vbg-weight-medium)}
+.bc-item .currentFlag{color:var(--fg);font-weight:var(--vbg-weight-semibold)}
+#shareItems:empty{display:none}
+#shareItems img{width:36%;max-height:84px}
+#shareMessage{line-height:1.5;overflow-wrap:anywhere}
+.seg button.on{background:var(--fg);color:var(--bg)}
+#stBody .st-lay svg,#bcPreview svg{filter:grayscale(1)}
+#stStageSvg [data-who]:not([stroke="none"]){stroke:var(--fg)}
+#stStage.eye [data-who]{stroke:transparent}
+/* where you choose a border, the picture shows the border: the line and corners of the chosen frame wait for the mouse */
+#stBody:has(.st-pane:is([data-t=border],[data-t=shadow],[data-t=style]):not([hidden])) #stStage:not(:hover,.drag) [data-who]{stroke:transparent}
+#stBody:has(.st-pane:is([data-t=border],[data-t=shadow],[data-t=style]):not([hidden])) #stStage:not(:hover,.drag) .st-hd{opacity:0}
+#stStage .st-hd{background:var(--fg);border-color:var(--bg)}
+#stBody .st-ph{font-weight:var(--vbg-weight-medium)}
+#stBody .st-lay button{min-width:0}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media(max-width:390px){#statusText{display:none}.brand{font-size:18px}}
+@media(max-width:330px){.brand{font-size:16px}#sourceToggle svg{display:none}}
+
+.openCaptures{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0;border-top:1px solid var(--line);padding-top:10px}
+.openCaptures .bc-tabs{grid-template-columns:1.25fr 1fr 1.1fr}
+.openCaptures [aria-pressed=true]{background:var(--bg3);color:var(--fg);border-color:var(--line3)}
+.openCaptures .row{display:flex;gap:6px}
+.openCaptures #shareItems{max-height:clamp(130px,30vh,290px);overflow-y:auto;overscroll-behavior:contain}
+.captureOption{display:flex;min-width:0;align-items:center;gap:8px}
+.captureOption .bc-item{flex:1;justify-content:flex-start;padding:8px;min-height:44px}
+.captureOption .link{flex:none;padding:5px}
+.captureOption .bc-item small{margin:0;line-height:1.4}
+.captureOption .bc-item strong{font-size:12px}
+.captureOption .bc-item .currentFlag{display:none}
+.captureOption .bc-item[aria-pressed=false] svg:last-child{display:none}
+#srcCard .src{grid-template-columns:56px minmax(0,1fr) auto}
+#srcCard .select{grid-column:2/-1}
+#srcCard .src:has(.link) .select{grid-column:2}
+#srcCard .src>.link{grid-column:3;grid-row:1}
+#srcCard{scroll-margin-top:6px}
+#srcMsg{display:none}
+#stBody .st-lay button{width:100%;box-sizing:border-box;justify-content:center;min-height:58px;gap:5px}
+
+.layoutGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#stBody #stTypes{display:contents}
+.frameFields{display:grid;grid-column:1/-1;gap:10px;min-width:0}
+.frameFields:not(:has(> :not([hidden]))){display:none}
+
+.frameFields .quickShape,.choiceField{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.frameChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.choiceField:first-of-type .frameChoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:530px) and (max-width:679px){
+ .choiceField:first-of-type .frameChoices{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .choiceField:last-of-type .frameChoices{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+.frameChoices button{height:auto;min-height:28px;padding:4px 2px;font-size:11.5px;white-space:normal}
+.frameChoices [aria-pressed=true]{background:var(--fg);color:var(--bg)}
+/* A single set of layer controls belongs to the preview. */
+#stBubbleRow{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:7px 10px}
+#stPos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,21px);gap:2px;padding:2px;border-radius:var(--r2);background:var(--bg)}
+#stPos button{display:grid;place-items:center;background:transparent;border-radius:4px;box-sizing:border-box;min-width:0}
+#stPos button:before{content:"";width:6px;height:6px;background:var(--mut);border-radius:2px}
+#stPos button:hover{background:var(--bg3)}
+#stPos button.on{background:var(--fg)}
+#stPos button.on:before{background:var(--bg)}
+.frameSliders{display:grid;gap:4px;min-width:0}
+.frameSliders .ctl{grid-template-columns:42px minmax(20px,1fr) 46px;gap:8px;min-height:22px}
+.frameSliders .ctl .val{width:46px;background:var(--bg);color:var(--fg);border:1px solid var(--line);font-variant-numeric:tabular-nums;padding:2px}
+.frameSliders #stSize{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);padding:2px}
+.frameSliders #stSize button{font-size:11px;padding:3px 1px}
+#stBody .st-lay button span{white-space:nowrap}
+#stBody .st-lay button svg{width:min(100%,70px);height:36px}
+#stBody #moreLayouts{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin-top:4px}
+#stBody .more{border-top:0;padding:0}#stBody .more summary{padding:4px 0}
+#stBody .more[open]{gap:0}
+.inputStrip button{justify-content:flex-start;min-height:30px;padding-inline:9px}
+.inputStrip button:after{content:"";flex:none;width:5px;height:5px;border:solid var(--mut);border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 1px 3px auto}
+#cameraRecording .isoBox{padding:10px 0;border-block:1px solid var(--line);display:grid;gap:8px}
+#cameraRecording .isoSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cameraRecording label{display:grid;gap:4px;min-width:0;color:var(--mut);font-size:12px}
+#cameraRecording select{color:var(--fg);min-width:0;padding-inline:6px 18px}
+#fileHint{overflow-wrap:anywhere}
+#cameraFile{flex:none}
+@media(max-width:390px),(min-width:680px) and (max-width:1024px){
+ .layoutGrid{gap:4px}
+ #stBody #stTypes button{padding:5px 1px;font-size:10.5px;gap:4px;min-height:51px}
+ #stBody #stTypes button svg{height:30px;width:90%}
+ #stBubbleRow{grid-template-columns:67px minmax(0,1fr);gap:7px;padding:6px}
+ .frameSliders .ctl{gap:4px;grid-template-columns:35px minmax(0,1fr) 46px}
+ .frameSliders .ctl .label{font-size:11px}
+ .inputStrip button{padding-inline:5px}
+}
+@media(max-width:313px){
+ .layoutGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #stBody #stTypes button{font-size:11px}
+ #stBubbleRow{gap:4px}
+ .frameSliders #stSize button{font-size:10px}
+ .openCaptures .bc-tabs button{font-size:11px}
+}
+
+/* The two selectors can shrink independently of the OBS recording action. */
+.inputStrip:has(#obsRecord){grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) auto}
+#obsRecord:after{display:none}
+#obsRecord:before{content:"";width:8px;height:8px;border-radius:50%;background:#f55}
+#obsRecord.isRecording:before{border-radius:1px}
+#obsRecord{color:var(--fg);justify-content:center;min-width:60px}
+.fileSummary{display:block;border:none;background:none;font:inherit;font-size:11px;line-height:1.4;text-align:left;color:var(--mut);padding:2px;overflow-wrap:anywhere;cursor:pointer}
+.fileSummary:hover{color:var(--fg);text-decoration:underline}
+.fileSummary[hidden]{display:none}
+
+/* 5.6.1: easier to hit, easier to see, calmer. The pseudo-elements enlarge the click area, not the drawing. */
+.switch::before,.link::before,.ctl .val::before{content:"";position:absolute;inset:-4px 0}
+.link,.ctl .val{position:relative}
+.st-onrow{min-height:25px}
+.fine>summary,#stBody .more>summary{padding:4px 0}
+.fine{padding-top:6px}.fine[open]>summary{margin-bottom:5px}
+.seg button{min-height:26px;box-sizing:border-box}
+.icon-btn,.utilities .icon-btn{min-width:24px}
+#stBubbleRow{grid-template-columns:84px minmax(0,1fr)}
+#stPos{grid-template-rows:repeat(3,24px)}
+.fine>.line{margin-top:8px}
+/* the chosen clean-up look is marked like every other choice */
+#stBody #moreLayouts{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
+#stLooks{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stile .sw{flex:none}
+#cameraRecording .isoBox{border-bottom:0;padding-bottom:4px}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--fg)}
+.btn:active:not(:disabled),.stile:active,.st-lay button:active,.st-styles button:active,.st-thumbs button:active{transform:scale(.97)}
+.toast{max-width:calc(100vw - 24px);width:max-content;box-sizing:border-box;text-align:center;line-height:1.4}
+.toast.problem{background:#421f24;color:#ffd9d9;border:1px solid #8f3a44}
+.toast.problem.on{pointer-events:auto;cursor:pointer}
+@media(max-width:390px),(min-width:680px) and (max-width:1024px){#stBubbleRow{grid-template-columns:80px minmax(0,1fr)}}
+@media(max-width:330px){#stLooks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){
+ .toast{transition:opacity .18s;transform:translate(-50%,0)}
+ .switch::after{transition:none}
+ .btn:active,.stile:active,.st-lay button:active,.st-styles button:active,.st-thumbs button:active{transform:none!important}
+}
+
+/* The first-time welcome. The name is drawn by studio-welcome.js, letter by letter. */
+.welcome{position:fixed;inset:0;z-index:90;overflow:auto;background:var(--bg);display:flex;outline:0;font-family:Excalifont,var(--font);--glow:#f2364f}
+.welcomeIn{margin:auto;width:100%;max-width:440px;padding:22px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px}
+.welcome h1{margin:0;line-height:0}
+.welcome h1 svg{width:100%;height:auto;overflow:visible}
+.welcome .ink{fill:var(--fg)}
+.welcome .pen{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;opacity:0;animation:welcomePen linear forwards;animation-duration:var(--ms)!important} /* vessel.css cuts every animation short when Windows has them off */
+.welcome .peek{transform:translateY(110%);transform-box:fill-box;animation:welcomePeek cubic-bezier(.2,.85,.3,1) forwards;animation-duration:var(--ms)!important}
+@keyframes welcomePeek{to{transform:none}}
+.welcome .hands{opacity:0;animation:welcomeHands ease-out forwards;animation-duration:var(--ms)!important}
+@keyframes welcomeHands{to{opacity:1}}
+@keyframes welcomePen{from{opacity:1;stroke-dashoffset:1}to{opacity:1;stroke-dashoffset:0}}
+.welcome.done .ink{mask:none}
+.welcome.done .pen{animation:none;opacity:1}
+.welcome.done :is(.peek,.hands){animation:none;transform:none;opacity:1}
+.welcomeLead{margin:0;font-size:18px;line-height:1.35;text-align:center;color:var(--fg)}
+.welcomeSteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.welcomeSteps li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start}
+.welcomeSteps svg{width:38px;height:38px;fill:none;stroke:var(--glow);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.welcomeSteps text{fill:var(--fg);stroke:none;font:19px Excalifont,var(--font);text-anchor:middle}
+.welcomeSteps h2{margin:0;font:400 18px/1.3 Excalifont,var(--font);color:var(--fg)}
+.welcomeSteps p{margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--mut)}
+.welcomeSteps .tick,.welcomeSteps .ok text{display:none}
+.welcomeSteps .ok .tick{display:inline;stroke:var(--ok);stroke-width:2.6}
+.welcome .btn{position:sticky;bottom:12px;flex:none;box-shadow:0 0 0 10px var(--bg);align-self:center;min-width:170px;height:42px;font:400 18px Excalifont,var(--font);border-radius:var(--r)}
+.welcomeLead,.welcomeSteps li,.welcome .btn{opacity:0}
+.welcome.done :is(.welcomeLead,.welcomeSteps li,.btn){opacity:1;transition:opacity .35s ease-out var(--wait,0s)}
+.welcome.done li:nth-child(1){--wait:.12s}.welcome.done li:nth-child(2){--wait:.24s}.welcome.done li:nth-child(3){--wait:.36s}.welcome.done .btn{--wait:.48s}
+/* Too thin to use: say how to fix it instead of squeezing everything. The welcome waits too. */
+.tooThin{display:none}
+@media(max-width:219px){
+ .app,.welcome{display:none!important}
+ .tooThin{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:6px;background:var(--bg);color:var(--fg);text-align:center;font:17px/1.3 Excalifont,var(--font)}
+ .tooThin p{margin:0;max-width:150px}
+ .tooThin svg{width:58px;max-width:100%;flex:none;fill:none;stroke:#f2364f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+}
+@media(max-width:340px){.welcomeIn{padding:16px 12px;gap:14px}.welcomeSteps li{gap:9px}}
+@media(prefers-reduced-motion:reduce){.welcome.done :is(.welcomeLead,.welcomeSteps li,.btn){transition:none}}
+
+/* Nine pages with their icons down the side. One is open at a time. */
+.canvasTop{position:relative;z-index:8}
+#toggleLooks{margin-left:4px;gap:5px}
+#toggleLooks[aria-expanded=true]{background:var(--bg4)}
+.desk{display:grid;grid-template-columns:54px minmax(0,1fr);gap:9px;align-items:start}
+.desk:has(.tiny){grid-template-columns:34px minmax(0,1fr);gap:7px}
+.rail{position:sticky;top:var(--edge,6px);z-index:3;display:flex;flex-direction:column;gap:2px;max-height:var(--rail,none)}
+.rail button{all:unset;box-sizing:border-box;cursor:pointer;flex:0 1 48px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:7px;color:var(--mut);font-size:10px;line-height:1.2;letter-spacing:-.02em}
+.rail svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rail .d{fill:currentColor;fill-opacity:.22}
+.rail button:hover{color:var(--fg)}
+.rail button.on{color:var(--fg);background:var(--bg4)}
+.rail.tiny span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rail.tiny button{flex-basis:34px}
+.controls{container-type:inline-size;gap:0}
+.layerPad{display:flex;flex-direction:column;gap:7px;min-width:0}
+.controls>.layerPad{padding-bottom:12px}
+.controls>.favorites{padding-bottom:12px}
+.st-pane{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0 20px;gap:10px;min-width:0}
+.st-ph{font-size:15px;min-height:24px}
+.st-now{font:inherit;font-weight:400;color:var(--mut);margin-left:4px}
+.group{margin:8px 0 0;font-size:12.5px;font-weight:500;color:var(--fg)}
+.st-ph+.group{margin-top:0}
+#framing{border-top:0;padding-top:0}
+#stBorders{grid-template-columns:repeat(auto-fit,minmax(54px,1fr))}
+#stBgType{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.showAll{align-self:center;padding:5px 10px}
+.getMore{color:var(--fg);font-size:12px;text-underline-offset:3px;align-self:flex-start}
+.getMore:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+.frameFields{border:0;padding:0}
+
+/* looks shown on the camera picture */
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.faces .stile{height:auto;padding:3px 3px 5px;justify-content:flex-start;min-width:0}
+.faces canvas{width:100%;height:auto;border-radius:4px;background:var(--bg4);display:block}
+.faces span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.shadowList{grid-template-columns:repeat(4,minmax(0,1fr))}
+#stBody .shadowList .stile{height:54px;padding:8px 2px 4px}
+#stBody .shadowList .stile{background:linear-gradient(#5b5b63,#5b5b63) top/100% 31px no-repeat var(--bg)}
+.shadowList .stile i{margin:0 auto 7px;height:15px;background:#dcdce0;box-shadow:none}
+.shadowList [data-v=subtle] i{box-shadow:0 2px 3px #000}
+.shadowList [data-recipe="0"] i{box-shadow:0 4px 7px #000}
+.shadowList [data-recipe="1"] i{box-shadow:0 8px 6px -1px #000}
+.shadowList [data-recipe="2"] i{box-shadow:0 2px 12px 2px #000}
+.shadowList [data-v=deep] i{box-shadow:0 7px 9px 2px #000}
+.shadowList [data-recipe="3"] i{box-shadow:0 5px 0 #000}
+
+/* choosing a camera by its picture */
+.camPicker{display:grid;gap:9px;min-width:0}
+.camCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.camCards:empty{display:none}
+.camCard{display:grid;gap:2px;padding:4px 4px 7px;border:1px solid var(--line2);border-radius:8px;background:var(--bg3);color:var(--fg);text-align:left;cursor:pointer;min-width:0}
+.camCard:hover{border-color:var(--mut)}
+.camCard[aria-pressed=true]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.camPic{display:grid;place-items:center;aspect-ratio:16/9;border-radius:5px;overflow:hidden;background:var(--bg);color:var(--mut);margin-bottom:4px}
+.camPic img{width:100%;height:100%;object-fit:cover;display:block}
+.camCard strong,.camCard small{padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:12px}
+.camCard small{color:var(--mut);font-size:11px;font-weight:400}
+.camCard small:empty{display:none}
+#srcCard[data-mode=camera] .col>:not(.camPicker),#srcCard[data-mode=screen] .camPicker,#srcCard[data-mode=camera]>#srcTitle{display:none!important}
+#srcCard[data-mode=all] .camPicker{border-bottom:1px solid var(--line);padding-bottom:10px}
+
+/* Save, presets and New preset */
+.looks{position:absolute;top:calc(100% + 5px);right:0;left:0;margin-left:auto;max-width:430px;z-index:20;padding:12px;border-color:var(--line3);background:var(--bg);box-shadow:0 14px 34px #000c;max-height:min(70vh,480px);overflow:auto}
+.lookPic{flex:none;width:58px}
+.lookPic svg,.favorites svg,#saved [data-use] svg{display:block;width:100%;border-radius:4px;fill:initial;stroke:none}
+.savePanel{gap:7px}
+#saved{flex-direction:column;flex-wrap:nowrap;gap:2px}
+#saved>div{background:none;padding:3px;border-top:1px solid var(--line);border-radius:0}
+#saved [data-use]{display:flex;align-items:center;gap:9px;color:var(--fg);min-width:0;font-size:12.5px}
+#saved [data-use] svg{width:52px;flex:none}
+#saved [data-use] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#saved [data-use][aria-pressed=true] svg{outline:2px solid var(--fg);outline-offset:1px}
+#saved:empty:before{content:"Nothing saved yet."}
+#saved [data-star][aria-pressed=true]{color:var(--fg)}
+#saved [data-star][aria-pressed=true] svg{fill:currentColor}
+.favorites{flex-wrap:nowrap;overflow-x:auto;max-height:none;gap:7px}
+#newPreset{margin-left:auto}
+.canvasTop{flex-wrap:wrap}
+.maker{flex:1 0 100%;display:flex;align-items:center;gap:10px;margin-top:5px;padding:6px 6px 6px 10px;border:1px solid var(--line3);border-radius:var(--r);background:var(--bg2);font-size:12px}
+.maker>span{flex:1;min-width:0;color:var(--mut)}.maker b{color:var(--fg)}
+.favorites button{flex:none;display:grid;gap:4px;width:94px;padding:3px 3px 5px;text-align:center;font-size:11px;background:var(--bg3)}
+
+@container (max-width:310px){
+ #stBody .layoutGrid,#stBody .st-lay{gap:5px}
+ .faces,.st-corners{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .st-styles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ctl{grid-template-columns:76px minmax(20px,1fr) 48px;gap:6px}
+ .ctl .val{width:48px}
+ #stBody .ctl .label{font-size:11.5px}
+ #stBubbleRow .ctl{grid-template-columns:34px minmax(0,1fr) 44px}
+}
+@container (max-width:280px){#stBody .layoutGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:262px){
+ .shadowList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .st-thumbs,.faces{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .frameChoices{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #pointer{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #cameraRecording .isoSettings{grid-template-columns:minmax(0,1fr)}
+}
+@container (min-width:380px){#stBgType{grid-template-columns:repeat(5,auto)}}
+@container (min-width:430px){
+ .faces{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .st-thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .st-thumbs:has([data-color]){grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* Narrow dock: the picture stays in view and the pages move under it. */
+@media(max-width:679px){
+ .canvas,.editor{display:contents}
+ .stays .canvasTop{position:sticky;top:0;background:var(--bg);padding:4px 0;margin:-4px 0}
+ .stays .st-stage{position:sticky;top:calc(var(--bar,36px) + 2px);z-index:6;flex:none;border-image:conic-gradient(var(--bg) 0 0) fill 0/0/4px 100vw 8px}
+ .rail button{flex-basis:46px}
+}
+@media(min-width:680px){
+ #stBody{grid-template-columns:minmax(0,1fr) clamp(362px,42vw,540px)}
+ .editor{display:block}
+ .rail button{flex-basis:54px;font-size:10.5px}.rail svg{width:21px;height:21px}
+ .desk{grid-template-columns:60px minmax(0,1fr);gap:12px}
+ .controls>.st-pane:first-of-type{border-top:0;padding-top:2px}
+}
+
+/* 6.1: one page at a time. Gaps sit on a 4 px grid: 8 inside a group, 16 between groups. Controls are 30 px high. */
+.controls{min-height:calc(100vh - var(--edge,6px) - 10px)}
+.st-pane,.controls>.st-pane:first-of-type{border-top:0;padding:4px 0 16px;gap:8px}
+.st-pane>:is(details,.group,.layoutGrid+.line){margin-top:8px}
+.st-ph{min-height:28px}
+.ctl{min-height:28px}
+.ctl .val{font-variant-numeric:tabular-nums}
+.frameFields{gap:16px;margin-top:8px}
+.frameFields .quickShape{gap:16px}
+.choiceField{gap:8px}
+.frameChoices{gap:4px}
+.frameChoices button,.frameFields .seg button,.cropTools :is(.seg button,.btn),#stBgType button{min-height:30px;box-sizing:border-box}
+#stBody .layoutGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fine{border-top:1px solid var(--line);padding-top:8px}
+.fine>summary{min-height:28px;box-sizing:border-box;align-content:center}
+.fine[open]>summary{margin-bottom:8px}
+.fine .col{gap:8px}
+#framing{border-top:0;padding-top:0;margin-top:0}
+.controls:not(:has(>.st-pane[data-t=layout]:not([hidden])))>.layerPad{display:none}
+.controls:not(:has(>.st-pane[data-t=layout]:not([hidden])))>.favorites button{width:auto;max-width:120px;padding:5px 9px}   /* on the other pages presets are only names, to leave room */
+.controls:not(:has(>.st-pane[data-t=layout]:not([hidden])))>.favorites svg{display:none}
+@container (min-width:306px){
+ #stBody .layoutGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ #stBody .layoutGrid .st-lay button{padding-inline:0;font-size:10.5px;letter-spacing:-.03em}
+ #stBgType{grid-template-columns:repeat(5,auto)}#stBgType button{padding-inline:4px}
+}
+#stBorders .stile{white-space:nowrap;letter-spacing:-.02em;padding-inline:0}
+.st-pane[data-t=bg] :is(.input,.input+.btn){height:36px;min-height:36px;box-sizing:border-box}
+.nextPage{all:unset;box-sizing:border-box;cursor:pointer;align-self:center;margin-top:auto;min-height:36px;padding:0 14px;display:flex;align-items:center;gap:6px;border-radius:8px;color:var(--mut);font-size:12.5px}
+.nextPage:hover{color:var(--fg);background:var(--bg3)}
+.nextPage:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.getMore,.getMore:hover{align-self:stretch;justify-content:center;min-height:36px;text-decoration:none;color:var(--bg)}
+/* the camera and the screen: an icon and a short name */
+.inputStrip,.inputStrip:has(#obsRecord){display:flex;gap:4px}
+.inputStrip button{background:none;border-color:transparent;color:var(--fg);font-size:12.5px;font-weight:500;gap:7px;padding-inline:8px;min-height:32px;flex:0 1 auto}
+.inputStrip button:hover{background:var(--bg3);border-color:transparent}
+.inputStrip button:after{margin:0 1px 3px 1px}
+.inputStrip svg{width:16px;height:16px;color:var(--fg)}
+.inputStrip #obsRecord{margin-left:auto;flex:none;background:var(--bg3)}
+.inputStrip #obsRecord:hover{background:var(--bg4)}
+.inputStrip #obsRecord:after{display:none}
+@media(max-width:340px){.inputStrip button{font-size:11.5px;padding-inline:5px;gap:5px}}
+
+/* 6.2: layouts in one row, Shape and Ratio as cards, options where you click */
+.swipe{display:grid;grid-template-columns:24px minmax(0,1fr) 24px;gap:4px}
+#stBody .swipe>.icon-btn{width:24px;min-width:24px;height:auto;padding:0;border-radius:8px;background:var(--bg2);border:0}
+#stBody .swipe>.icon-btn:hover:not(:disabled){background:var(--bg3)}
+#stBody .swipe>.icon-btn:disabled{opacity:.3;cursor:default}
+#stBody .swipe #stTypes{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;position:relative}
+#stBody .swipe #stTypes::-webkit-scrollbar{display:none}
+#stBody .swipe #stTypes button{flex:0 0 76px;width:76px;min-height:68px;padding:8px 2px 6px;gap:6px;font-size:11.5px;letter-spacing:normal}
+#stBody .swipe #stTypes button svg{width:64px;height:36px;max-width:none}
+.swipe .pulled{cursor:grabbing}.swipe .pulled *{pointer-events:none}
+#stBody .layoutGrid{display:block}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);min-width:0}
+button.card:hover{background:var(--bg3)}
+button.card[aria-expanded=true]{border-color:var(--fg);background:var(--bg3)}
+button.card:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+button.card>span{display:grid;gap:2px;min-width:0}
+button.card small{font-size:11.5px;line-height:14px;color:var(--mut)}
+button.card b{font-size:13px;line-height:16px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cardPic{flex:none;width:24px;height:24px;display:grid;place-items:center}
+.cardPic i{box-sizing:border-box;width:20px;height:15px;border:1.75px solid var(--fg);border-radius:4px}
+#ratioCard .cardPic i{border-radius:2.5px}
+button.card[data-shape=circle] .cardPic i{width:20px;height:20px;border-radius:50%}
+button.card[data-shape=squircle] .cardPic i{width:20px;height:20px;border-radius:8px}
+button.card[data-shape=square] .cardPic i{width:18px;height:18px;border-radius:0}
+button.card[data-shape=rect] .cardPic i{border-radius:0}
+button.card[data-shape=pill] .cardPic i{width:22px;height:13px;border-radius:9px}
+button.card[data-shape=auto] .cardPic i{border-style:dashed}
+.cardOpen{grid-column:1/-1;display:grid;gap:8px}
+.cardOpen[hidden],.styleOptions>[hidden]{display:none}
+#shapeChoices,#ratioChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+@container (min-width:430px){#shapeChoices{grid-template-columns:repeat(6,minmax(0,1fr))}#ratioChoices{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.options,#borderOptions .col{gap:8px}
+#borderOptions:not(:has(>:not([hidden]))){display:none}
+.styleOptions{display:grid;gap:8px;margin-top:8px}
+.styleOptions .group{margin:0}
+.styleOptions>div:has(>[hidden]:only-child){display:none}
+/* nine places, drawn as a small screen */
+#stBubbleRow{grid-template-columns:104px minmax(0,1fr)}
+#stPos{grid-template-rows:repeat(3,24px);gap:2px;padding:3px;border:1px solid var(--line2);border-radius:8px;background:var(--bg)}
+#stPos button:disabled{cursor:default;background:none}
+#stPos button:disabled:before{opacity:.25}
+@media(max-width:390px){#stBubbleRow{grid-template-columns:88px minmax(0,1fr)}}
+@container (max-width:290px){button.card{padding-inline:8px;gap:8px}button.card b{letter-spacing:-.02em}}
+/* Pages and options come in softly. The Smooth scrolling switch decides, not Windows. */
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes pageBack{from{opacity:0;transform:translateY(-14px)}}
+@keyframes openIn{from{opacity:0;transform:translateY(-4px)}}
+.nextPage{position:relative;z-index:1}   /* a page coming in never covers the button under it */
+.smooth .st-pane{animation:pageIn .2s cubic-bezier(.2,.8,.3,1)!important}
+.smooth.back .st-pane{animation-name:pageBack!important}
+.smooth .cardOpen,.smooth .styleOptions .options{animation:openIn .16s ease-out!important}
+
+/* Hotkeys: a sheet under the top bar, one row for each action */
+.top{position:relative}
+.hotkeys{position:absolute;top:calc(100% + 5px);right:0;left:0;margin-left:auto;max-width:430px;z-index:30;padding:12px;border:1px solid var(--line3);border-radius:var(--r);background:var(--bg);box-shadow:0 14px 34px #000c;max-height:min(80vh,640px);overflow:auto}
+.hotkeys h3,.hotkeys p{margin:0}
+.hotkeys>.line+.hint{margin:4px 0 10px}
+.hotkeys h4{margin:14px 0 4px;font-size:12px;font-weight:500;color:var(--mut)}
+.hotkey{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;align-items:center;gap:6px;min-height:36px;border-bottom:1px solid var(--line);font-size:13px}
+.hotkey .btn{min-width:84px;justify-content:center;color:var(--mut);font-variant-numeric:tabular-nums}
+.hotkey .btn.set{color:var(--fg)}
+.hotkey .btn[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:1px}
+.hotkey .icon-btn:disabled{visibility:hidden}
+#hotkeyList{margin-bottom:12px}
+
+/* Titles and names in the handwriting of the logo. Settings, values and hints stay in Geist: they are small and must read at a glance. */
+#stBody .st-ph,.st-ph .btn,.st-ph .link,.maker b,#lookTitle,#hotkeysTitle,#settingsTitle,.version b,.rail span,#stBody .st-lay span,.favorites span,.stile,.nextPage{font-family:Excalifont,var(--font);font-weight:400;letter-spacing:0}
+#stBody .st-ph{font-size:18px}
+#lookTitle,#hotkeysTitle,#settingsTitle,.version b{font-size:16px}
+.st-ph :is(.btn,.link),.maker b,.nextPage{font-size:13.5px}
+#stBody .st-lay span,.favorites span,.stile{font-size:12.5px}
+.rail span{font-size:10.5px;letter-spacing:-.4px}
+@container (max-width:240px){#newPreset svg{display:none}}
+
+/* buttons with a thick lower edge that sink when you press them, as on the website */
+.btn.deep{position:relative;margin-bottom:4px;border:0;border-radius:8px;box-shadow:0 4px 0 #8f8f8f;font:400 15px/1 Excalifont,var(--font);text-decoration:none;color:var(--bg);transition:background-color .15s,transform .08s,box-shadow .08s}
+.btn.deep.getMore{height:auto;min-height:38px;padding:7px 10px;white-space:normal;text-align:center;line-height:1.15}
+.btn.deep:hover{background:#fff}.btn.deep:focus-visible{outline:2px solid var(--fg);outline-offset:6px}
+.btn.deep:active{background:#f2364f;color:#fff;transform:translateY(3px)!important;box-shadow:0 1px 0 #a81e33}
+.btn.deep:active::after{content:"";position:absolute;inset:-5px 0 0}
+.btn.deep.sm{font-size:14px;box-shadow:0 3px 0 #8f8f8f;margin-bottom:3px}.btn.deep.sm:active{transform:translateY(2px)!important;box-shadow:0 1px 0 #a81e33}
+
+.btn.deep.dark{background:#161616;color:var(--fg);box-shadow:inset 0 0 0 1px #3d3d3d,0 4px 0 #3d3d3d}.btn.deep.dark:hover{background:#262626}.btn.deep.dark:active{background:#f2364f;color:#fff;box-shadow:0 1px 0 #a81e33}
+.welcome .btn.deep{position:sticky;bottom:16px;font-size:18px;border-radius:10px;box-shadow:0 5px 0 #8f8f8f,0 0 0 12px var(--bg)}
+.welcome .btn.deep:active{transform:translateY(4px)!important;box-shadow:0 1px 0 #a81e33,0 0 0 12px var(--bg)}
+#stSetup{min-height:38px}
+
+/* the Settings sheet: studio-update.js */
+.settings{max-width:320px}.settings .version{margin-top:12px}.settings .col{gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line3)}
+
+/* the bar from the bottom */
+.help{margin-top:12px;padding-top:12px;border-top:1px solid var(--line3)}.help b{display:block;font:400 16px/1.2 Excalifont,var(--font)}.help .hint{margin:4px 0 10px}.settings .help .btn{width:100%;min-height:38px;justify-content:center}
+#connectCard .help{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.note{position:fixed;inset:auto 0 0;margin:0 auto;box-sizing:border-box;max-width:460px;z-index:40;background:var(--bg2);border:1px solid var(--line3);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -12px 30px #000a;transition:translate .16s ease-out;animation:noteIn .42s cubic-bezier(.2,.9,.3,1)}
+.note[hidden]{display:none}@keyframes noteIn{from{transform:translateY(110%)}}
+.app:has(.note:not([hidden])){padding-bottom:66px}
+body:has(.note:not([hidden])) .toast{bottom:66px}
+.noteTop{display:flex;align-items:center;padding-right:8px}
+.noteHead{all:unset;box-sizing:border-box;cursor:grab;touch-action:none;user-select:none;position:relative;flex:1;min-width:0;min-height:54px;padding:11px 4px 5px 12px;display:flex;align-items:center;gap:9px}
+.noteHead:active{cursor:grabbing}.noteHead:focus-visible{outline:2px solid var(--fg);outline-offset:-4px;border-radius:12px}
+.noteHead::before{content:"";position:absolute;top:5px;left:calc(50% + 16px);width:34px;height:4px;margin-left:-17px;border-radius:2px;background:var(--line3)}
+.noteWho{flex:none;width:29px}.noteWho svg{display:block;width:100%}
+.noteHead b{flex:1;min-width:0;font:400 16px/1.2 Excalifont,var(--font);overflow-wrap:anywhere}
+.noteUp{flex:none;display:grid;color:var(--mut);transition:rotate .2s}.note.open .noteUp{rotate:180deg}
+.noteMore{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s cubic-bezier(.2,.9,.3,1)}.note.open .noteMore{grid-template-rows:1fr}
+.noteMore>div{overflow:hidden;max-height:50vh;padding:0 12px}.note.open .noteMore>div{overflow:auto}
+.note ul{margin:2px 0 0;font-size:13.5px;line-height:1.5;color:var(--fg);overflow-wrap:anywhere}.note ul{padding-left:17px}.note ul:empty{display:none}
+.noteDo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0 14px}.noteDo .btn{margin-left:auto;min-height:34px}
