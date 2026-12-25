@@ -5,7 +5,9 @@
   </picture>
 </h1>
 
-<p align="center"><b>Webcam frames, layouts, moving backgrounds and mouse zoom for OBS Studio.</b><br>Free and open source, for Windows. Made for tutorials, online courses and live streams.</p>
+<p align="center"><b>Webcam frames, layouts, borders, styles, moving backgrounds and mouse zoom for OBS Studio.</b><br>Free and open source, for Windows. Made for tutorials, demos, online courses and live streams.</p>
+
+<h3 align="center"><a href="https://obimo.aiwithmomo.com">Download for Windows</a></h3>
 
 <p align="center">
   <a href="https://discord.gg/h5DkTZNVdM"><img src="https://img.shields.io/badge/Discord-get%20help-5865F2?logo=discord&logoColor=white" alt="Get help on Discord"></a>
